@@ -1,5 +1,5 @@
 /* Service worker – BAO LOC SMART FARM Crop Library. File này được sinh bởi tools/build_sw.py, không sửa tay. */
-const VERSION = '0.1.0-2d0a845d5d';
+const VERSION = '0.1.0-a9353fea0e';
 const CACHE = 'crop-library-' + VERSION;
 const PRECACHE = [
  "./",

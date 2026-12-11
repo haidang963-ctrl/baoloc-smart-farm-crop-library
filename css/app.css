@@ -266,3 +266,6 @@ body{overscroll-behavior-y:none}
 .chip-b{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.7);box-shadow:none}
 .chip-b svg{color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .chip-b small{font-weight:700}
+/* Ảnh rau: tăng nhẹ độ bão hòa, tương phản để màu rõ và đậm hơn, không đổi sắc màu (không dùng hue-rotate) */
+figure img,img.th{filter:saturate(1.3) contrast(1.1) brightness(1.02)}
+@media print{figure img,img.th{filter:none}}
