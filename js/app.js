@@ -215,6 +215,27 @@
       '<p class="note warn">Giỏ hàng lưu trên máy này để chạy thử. Khi có máy chủ, thay phần lưu trữ trong js/data.js bằng API đơn hàng. Năng suất, giá thành là GIẢ ĐỊNH.</p>';
   }
   function formVals() { const f = $('#cf'); return Object.fromEntries(new FormData(f).entries()); }
+  // Dòng thời gian của một dòng đơn: các đoạn dài theo tỷ lệ số ngày, có mốc ngày và vạch "Hôm nay".
+  function timelineHTML(p) {
+    if (p.t_total == null || !p.sow || !p.delivery) return '';
+    const seg = [['Vườn ươm', Math.round(p.t_nursery), 'n'], ['Trồng → thu', Math.round(p.t_field), 'f'], ['Thu hoạch', Math.round(p.t_harvest), 'h'], ['Vận chuyển', Math.round(p.t_transport), 't']].filter(x => x[1] > 0);
+    const tot = seg.reduce((a, x) => a + x[1], 0) || 1;
+    const N = v => C.fmtN(v, 0);
+    const bars = seg.map(x => '<i class="otl-' + x[2] + '" style="flex:' + x[1] + ' 1 0" title="' + esc(x[0]) + ': ' + N(x[1]) + ' ngày"><span>' + N(x[1]) + 'd</span></i>').join('');
+    const marks = [[p.sow, 'Xuống giống'], [p.plant, 'Trồng'], [p.harvest, 'Thu'], [p.delivery, 'Giao']].filter(x => x[0]);
+    const pos = dt => Math.max(0, Math.min(100, (dt - p.sow) / 864e5 / tot * 100));
+    const now = C.today(), np = (now - p.sow) / 864e5 / tot * 100;
+    const today = np >= 0 && np <= 100 ? '<b class="otl-now" style="left:' + np.toFixed(1) + '%"><em>Hôm nay</em></b>' : '';
+    const status = np < 0 ? 'Còn ' + Math.ceil(-np * tot / 100) + ' ngày đến ngày xuống giống' : np > 100 ? 'Đã qua ngày giao' : 'Hôm nay: ngày ' + Math.floor(np * tot / 100 + 1) + '/' + N(tot);
+    return '<div class="otl" aria-label="Dòng thời gian đơn hàng"><div class="otl-bar">' + bars + today + '</div>' +
+      '<div class="otl-marks">' + marks.map((x, i) => {
+        const L = pos(x[0]), prev = i ? pos(marks[i - 1][0]) : -99, low = i && L - prev < 24 && !(i > 1 && L - pos(marks[i - 2][0]) < 24 && marks[i - 1]._low);
+        x._low = low; const tf = L > 82 ? 'translateX(-100%);text-align:right' : L < 18 ? 'none;text-align:left' : 'translateX(-50%)';
+        return '<span style="left:' + L.toFixed(1) + '%;top:' + (low ? 30 : 0) + 'px;transform:' + tf + '"><b>' + esc(x[1]) + '</b>' + C.dmy(x[0]).slice(0, 5) + '</span>';
+      }).join('') + '</div>' +
+      '<div class="otl-leg">' + seg.map(x => '<span><i class="otl-' + x[2] + '"></i>' + esc(x[0]) + ' ' + N(x[1]) + ' ngày</span>').join('') + '</div>' +
+      '<p class="small otl-st">' + status + ' · tổng ' + N(tot) + ' ngày</p></div>';
+  }
   function planHTML(p, crop, compact) {
     const m = C.money, F = (x, d) => x == null ? '–' : C.fmtN(x, d);
     const formula = p.t_total != null ? '<p class="small" style="margin:6px 0">Ngày giao = ' + C.dmy(p.sow) + ' (xuống giống) + ' + F(p.t_nursery, 0) + ' (vườn ươm) + ' + F(p.t_field, 0) + ' (trồng→thu) + ' + F(p.t_harvest, 0) + ' (thu hoạch) + ' + F(p.t_transport, 0) + ' (vận chuyển) = <b>' + C.dmy(p.delivery) + '</b></p>' : '';
@@ -224,8 +245,8 @@
       ['Giá áp dụng', p.price ? m(p.price) + '/kg · ' + p.price_src : p.price_src], ['Doanh thu', m(p.revenue)], ['Chi phí ước tính (gồm giao)', m(p.cost_total)],
       ['Lãi đơn sau giao', m(p.profit) + (p.margin != null ? ' · ' + C.pct(p.margin) : '')], ['Đơn tối thiểu', typeof p.min_order === 'number' ? F(p.min_order, 0) + ' kg' : (p.min_order || '–')]
     ];
-    return (compact ? '' : formula) + '<table class="t"><tbody>' + rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td class="r">' + esc(r[1]) + '</td></tr>').join('') + '</tbody></table>' +
-      (compact ? formula : '') + (p.latest_sow ? '<p class="alerts">Muốn kịp ngày khách cần: xuống giống chậm nhất ' + C.dmy(p.latest_sow) + '.</p>' : '') +
+    return (compact ? '' : formula + timelineHTML(p)) + '<table class="t"><tbody>' + rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td class="r">' + esc(r[1]) + '</td></tr>').join('') + '</tbody></table>' +
+      (compact ? formula + timelineHTML(p) : '') + (p.latest_sow ? '<p class="alerts">Muốn kịp ngày khách cần: xuống giống chậm nhất ' + C.dmy(p.latest_sow) + '.</p>' : '') +
       (p.warn.length ? '<p class="alerts">⚠ ' + esc(p.warn.join(' · ')) + '</p>' : '') + '<p style="margin:4px 0 0">' + U.badge(p.status) + '</p>';
   }
   async function drawCartPreview() {
