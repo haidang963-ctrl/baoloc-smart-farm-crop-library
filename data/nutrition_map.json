@@ -1,0 +1,19 @@
+{
+ "_note": "Variety ID -> mã FDC (USDA SR Legacy, bản 2018-04). null = chưa có thực phẩm tương ứng, giữ 'Chưa có dữ liệu'.",
+ "LET-ROM-001": {
+  "fdc_id": 169247
+ },
+ "LET-LOL-001": {
+  "fdc_id": 168429,
+  "note": "Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+ },
+ "BRA-PAK-001": {
+  "fdc_id": 170390
+ },
+ "SOL-LYC-001": {
+  "fdc_id": 170457
+ },
+ "COR-SAT-001": {
+  "fdc_id": 169997
+ }
+}

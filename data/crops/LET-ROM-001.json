@@ -1,0 +1,594 @@
+{
+ "schema_version": 1,
+ "origin": "manual",
+ "crop_id": "LET-ROM",
+ "variety_id": "LET-ROM-001",
+ "variety_name": "Parris Island (giống tham chiếu)",
+ "excel": {
+  "ma_ho_so": "XLR-CHE",
+  "ma_cay": "XLR",
+  "note": "Chưa có dòng trong Excel v2; đề xuất thêm mã hồ sơ XLR-CHE."
+ },
+ "name_vi": "Xà lách Romain",
+ "name_en": "Romaine Lettuce",
+ "name_sci": "Lactuca sativa var. longifolia",
+ "family": "Asteraceae",
+ "group": "Rau lá",
+ "condition": "Có che",
+ "zone": "R1-CHE",
+ "suitability": "Cần thử",
+ "list": 1,
+ "commercial_value": "Chưa có dữ liệu",
+ "calendar": [
+  "T",
+  "T",
+  "T",
+  "T",
+  "x",
+  "x",
+  "x",
+  "x",
+  "T",
+  "T",
+  "T",
+  "T"
+ ],
+ "calendar_note": "GIẢ ĐỊNH: mượn lịch của XL-CHE (có che). Kiểm tra lại với quy tắc nhiệt tháng 3–5.",
+ "params": {
+  "light.ppfd": {
+   "lo": 301,
+   "hi": 394,
+   "unit": "µmol/m²/s",
+   "status": "tham_khao",
+   "src": [
+    "S2"
+   ],
+   "updated": "2026-12-11",
+   "note": "Tính từ DLI 13–17 mol/m²/ngày (S2) chia cho 12 giờ chiếu sáng. Ưu tiên PPFD/DLI hơn Lux."
+  },
+  "light.dli": {
+   "lo": 13,
+   "hi": 17,
+   "unit": "mol/m²/ngày",
+   "status": "tham_khao",
+   "src": [
+    "S2"
+   ],
+   "updated": "2026-12-11",
+   "note": "Cornell CEA cho xà lách nhà kính: 17 khi có quạt đối lưu, 13 khi không có. Chưa riêng cho Romain."
+  },
+  "light.photoperiod": {
+   "v": 12,
+   "unit": "giờ/ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Giả định 12 giờ/ngày để quy đổi DLI sang PPFD."
+  },
+  "light.lux": {
+   "lo": 16300,
+   "hi": 21300,
+   "unit": "lux",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11",
+   "note": "PPFD × 54 lux (hệ số ánh nắng GIẢ ĐỊNH). Lux phụ thuộc phổ và máy đo, chỉ tham khảo."
+  },
+  "light.shade_max": {
+   "v": 30,
+   "unit": "%",
+   "status": "gia_dinh",
+   "src": [
+    "THU_VIEN"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ XL-CHE."
+  },
+  "temp.opt": {
+   "lo": 16,
+   "hi": 18,
+   "unit": "°C",
+   "status": "tham_khao",
+   "src": [
+    "S12"
+   ],
+   "updated": "2026-12-11",
+   "note": "60–65 °F, nhiệt độ ưa thích cho Romain (Kentucky)."
+  },
+  "temp.day": {
+   "v": 24,
+   "unit": "°C",
+   "status": "tham_khao",
+   "src": [
+    "S2"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mục tiêu ban ngày trong nhà kính (xà lách nói chung)."
+  },
+  "temp.night": {
+   "v": 19,
+   "unit": "°C",
+   "status": "tham_khao",
+   "src": [
+    "S2"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mục tiêu ban đêm trong nhà kính (xà lách nói chung)."
+  },
+  "temp.range": {
+   "min": 12,
+   "max": 28,
+   "unit": "°C",
+   "status": "gia_dinh",
+   "src": [
+    "THU_VIEN"
+   ],
+   "updated": "2026-12-11",
+   "note": "Ngưỡng tối thiểu/tối đa ban ngày mượn từ hồ sơ XL-CHE, chưa có nguồn riêng."
+  },
+  "temp.heat_rule": {
+   "text": "Tổng nhiệt độ cao nhất ban ngày + ban đêm ≤ khoảng 47,8 °C thì cây phát triển tốt",
+   "status": "tham_khao",
+   "src": [
+    "S12"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy tắc gốc: tổng nhiệt độ cao nhất ngày + đêm ≤ 150 °F. Ở Bảo Lộc tháng 3–5: cao TB 28,9–29,7 °C, thấp TB 17,4–20,1 °C (S1), tổng 47–49 °C, sát ngưỡng."
+  },
+  "temp.germ": {
+   "lo": 16,
+   "hi": 20,
+   "unit": "°C",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nảy mầm tốt nhất dưới 21 °C."
+  },
+  "water.daily": {
+   "v": 4,
+   "unit": "L/m²/ngày",
+   "status": "gia_dinh",
+   "src": [
+    "THU_VIEN"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ XL-CHE. Không dùng làm định mức tưới; đo bằng ẩm kế hoặc tensiometer tại luống."
+  },
+  "water.season": {
+   "lo": 305,
+   "hi": 457,
+   "unit": "L/m²/vụ",
+   "status": "tham_khao",
+   "src": [
+    "S13"
+   ],
+   "updated": "2026-12-11",
+   "note": "Tưới nhỏ giọt ở California: 12–18 inch/vụ (305–457 mm = L/m²). Phun mưa 18–24 inch. Khí hậu khác Bảo Lộc."
+  },
+  "water.method": {
+   "text": "Nhỏ giọt (tiết kiệm nước nhất), phun mưa hoặc tưới rãnh",
+   "status": "tham_khao",
+   "src": [
+    "S13"
+   ],
+   "updated": "2026-12-11"
+  },
+  "water.by_stage": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Chưa có số liệu nhu cầu nước theo từng giai đoạn cho Romain."
+  },
+  "water.adjust": {
+   "text": "Giảm tưới mùa mưa (tháng 5–10, 245–458 mm/tháng ở Bảo Lộc, S1); tăng khi nắng mùa khô; điều chỉnh theo độ ẩm đất đo thực tế",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "soil.type": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Chưa có kết quả phân tích đất tại trại (danh mục khảo sát K)."
+  },
+  "soil.texture": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "soil.ph": {
+   "lo": 5.5,
+   "hi": 6.5,
+   "unit": "pH",
+   "status": "tham_khao",
+   "src": [
+    "S3"
+   ],
+   "updated": "2026-12-11",
+   "note": "Số của xà lách Minetto (Phú Nông), chưa riêng cho Romain."
+  },
+  "soil.ec": {
+   "lo": 1.2,
+   "hi": 1.8,
+   "unit": "mS/cm",
+   "status": "tham_khao",
+   "src": [
+    "S2"
+   ],
+   "updated": "2026-12-11",
+   "note": "Dành cho thủy canh."
+  },
+  "soil.om": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Chưa có nguồn hàm lượng hữu cơ tối thiểu."
+  },
+  "soil.drainage": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "soil.bed": {
+   "text": "Luống cao 15 cm, mặt luống 76–81 cm",
+   "status": "tham_khao",
+   "src": [
+    "S12"
+   ],
+   "updated": "2026-12-11",
+   "note": "Luống cao 6 inch, mặt luống 30–32 inch, tim luống cách 5–6 feet."
+  },
+  "growth.dat": {
+   "v": 56,
+   "unit": "ngày",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11",
+   "note": "Giống Parris Island, cỡ thu hoạch lớn. Trồng lúc trời ấm có thể ngắn hơn 10–14 ngày."
+  },
+  "growth.das": {
+   "lo": 77,
+   "hi": 84,
+   "unit": "ngày",
+   "status": "tham_khao",
+   "src": [
+    "S14",
+    "S12"
+   ],
+   "updated": "2026-12-11",
+   "note": "Cộng 21–28 ngày vườn ươm với 56 ngày trồng→thu."
+  },
+  "growth.ref_range": {
+   "lo": 65,
+   "hi": 80,
+   "unit": "ngày",
+   "status": "tham_khao",
+   "src": [
+    "S13"
+   ],
+   "updated": "2026-12-11",
+   "note": "California, trồng giữa hè (xà lách lá nói chung); vụ đông có thể tới 130 ngày."
+  },
+  "nursery.days": {
+   "lo": 21,
+   "hi": 28,
+   "unit": "ngày",
+   "status": "tham_khao",
+   "src": [
+    "S14",
+    "S12"
+   ],
+   "updated": "2026-12-11",
+   "note": "Gieo khay 3–4 tuần trước khi trồng."
+  },
+  "nursery.hardening": {
+   "lo": 3,
+   "hi": 5,
+   "unit": "ngày luyện cây",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11"
+  },
+  "nursery.tray": {
+   "text": "Khay 128 lỗ",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11"
+  },
+  "nursery.true_leaves": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Chưa có nguồn số lá thật khi cấy cho Romain."
+  },
+  "spacing.in_row": {
+   "lo": 25,
+   "hi": 30,
+   "unit": "cm",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11",
+   "note": "10–12 inch."
+  },
+  "spacing.row": {
+   "lo": 38,
+   "hi": 46,
+   "unit": "cm",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11",
+   "note": "15–18 inch."
+  },
+  "spacing.rows_per_bed": {
+   "lo": 2,
+   "hi": 3,
+   "unit": "hàng/luống",
+   "status": "tham_khao",
+   "src": [
+    "S12"
+   ],
+   "updated": "2026-12-11"
+  },
+  "density.theory_m2": {
+   "lo": 7.2,
+   "hi": 10.5,
+   "unit": "cây/m²",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11",
+   "note": "10.000 ÷ (hàng × cây) với khoảng cách S14, tính trên mặt trồng, chưa trừ rãnh."
+  },
+  "density.theory_ha": {
+   "lo": 72000,
+   "hi": 105000,
+   "unit": "cây/ha",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ cây/m²."
+  },
+  "density.actual": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Đếm cây thực tế sau trồng ở ô thử."
+  },
+  "yield.kg_m2": {
+   "v": 2,
+   "unit": "kg/m²/vụ",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Số dùng để lập kế hoạch, hạ an toàn từ mức California (~3,7 kg/m²). Không phải cam kết năng suất."
+  },
+  "yield.t_ha": {
+   "v": 20,
+   "unit": "tấn/ha/vụ",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ 2 kg/m²."
+  },
+  "yield.ref_ca": {
+   "v": 37,
+   "unit": "tấn/ha/vụ",
+   "status": "tham_khao",
+   "src": [
+    "S13"
+   ],
+   "updated": "2026-12-11",
+   "note": "Năng suất bình quân Romain California 2009: 16,5 tấn Mỹ/mẫu Anh ≈ 37 tấn/ha. Quy mô thương mại, khác Bảo Lộc."
+  },
+  "yield.farm": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Chưa có khảo nghiệm tại trại."
+  },
+  "yield.marketable": {
+   "v": 0.85,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.per_g": {
+   "lo": 628,
+   "hi": 956,
+   "unit": "hạt/g",
+   "status": "tham_khao",
+   "src": [
+    "S14"
+   ],
+   "updated": "2026-12-11",
+   "note": "17.800–27.100 hạt/oz, trang sản phẩm ghi hai số."
+  },
+  "seed.g_m2": {
+   "lo": 0.01,
+   "hi": 0.022,
+   "unit": "g/m²",
+   "status": "gia_dinh",
+   "src": [
+    "S14",
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11",
+   "note": "Tính: mật độ ÷ (nảy mầm 0,85 × sống 0,9) ÷ hạt/g."
+  },
+  "seed.kg_ha": {
+   "lo": 0.1,
+   "hi": 0.22,
+   "unit": "kg/ha",
+   "status": "gia_dinh",
+   "src": [
+    "S14",
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ g/m²."
+  },
+  "seed.germ_rate": {
+   "v": 0.85,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11",
+   "note": "Thay bằng số in trên bao hạt."
+  },
+  "seed.survival": {
+   "v": 0.9,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.reserve": {
+   "v": 0.15,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "germination.days": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Chưa có nguồn số ngày nảy mầm."
+  },
+  "harvest.cycle": {
+   "text": "Thu một lần, cắt cả cây khi bắp đủ chiều cao",
+   "status": "tham_khao",
+   "src": [
+    "S12"
+   ],
+   "updated": "2026-12-11"
+  },
+  "storage.temp": {
+   "lo": 0,
+   "hi": 1,
+   "unit": "°C",
+   "status": "tham_khao",
+   "src": [
+    "S13",
+    "S12"
+   ],
+   "updated": "2026-12-11",
+   "note": "Làm mát nhanh sau thu."
+  },
+  "storage.rh": {
+   "v": 98,
+   "unit": "% RH",
+   "status": "tham_khao",
+   "src": [
+    "S13"
+   ],
+   "updated": "2026-12-11"
+  },
+  "storage.days": {
+   "lo": 14,
+   "hi": 21,
+   "unit": "ngày",
+   "status": "tham_khao",
+   "src": [
+    "S13",
+    "S12"
+   ],
+   "updated": "2026-12-11"
+  },
+  "product.spec": {
+   "text": "Cây cao khoảng 30 cm, lõi ≤ 9 cm, khoảng 0,68 kg/cây sau tỉa lá, thùng 24 cây",
+   "status": "tham_khao",
+   "src": [
+    "S12"
+   ],
+   "updated": "2026-12-11",
+   "note": "Tiêu chuẩn thị trường Mỹ, cần thay bằng quy cách khách hàng Việt Nam."
+  },
+  "pests.main": {
+   "text": "Thối nhũn Sclerotinia, Rhizoctonia, sương mai (downy mildew); cháy mép lá do thiếu Ca; rệp",
+   "status": "tham_khao",
+   "src": [
+    "S12",
+    "S2"
+   ],
+   "updated": "2026-12-11"
+  },
+  "price.ref": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Chưa có giá Romain ở chợ Đà Lạt (S10) hay TP.HCM (S11). Nhập giá cố định theo đơn."
+  }
+ },
+ "cost_norms": {
+  "status": "gia_dinh",
+  "src": [
+   "THU_VIEN"
+  ],
+  "updated": "2026-12-11",
+  "note": "Mượn định mức XL-CHE, chưa có định mức riêng cho Romain.",
+  "seed_price_g": 3000,
+  "fertilizer_m2": 2000,
+  "pesticide_m2": 300,
+  "water_power_m2": 200,
+  "substrate_m2": 200,
+  "care_h_m2": 0.15,
+  "harvest_h_kg": 0.05,
+  "packaging_kg": 1500
+ },
+ "notes": "Hồ sơ minh họa. Mọi số là dữ liệu mẫu từ tài liệu nước ngoài, nhà cung cấp giống hoặc giả định; chưa phải định mức sản xuất tại Bảo Lộc. Không dùng làm cam kết năng suất hay định mức tưới.",
+ "data_origin": {
+  "tai_lieu": [
+   "S2",
+   "S3",
+   "S12",
+   "S13"
+  ],
+  "nha_cung_cap_giong": [
+   "S14"
+  ],
+  "khao_nghiem_trai": [],
+  "gia_dinh": [
+   "TG",
+   "CAI_DAT",
+   "THU_VIEN"
+  ]
+ },
+ "aliases": [
+  "LET-ROM-001"
+ ]
+}

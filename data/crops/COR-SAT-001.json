@@ -1,0 +1,273 @@
+{
+ "schema_version": 1,
+ "origin": "manual",
+ "crop_id": "COR-SAT",
+ "variety_id": "COR-SAT-001",
+ "variety_name": null,
+ "excel": {
+  "ma_ho_so": "RT-CHE",
+  "ma_cay": "RT",
+  "note": "Dữ liệu gốc chỉ có hồ sơ rau thơm chung RT-CHE; ngò rí chưa có dòng riêng."
+ },
+ "name_vi": "Ngò rí",
+ "name_en": "Coriander (cilantro)",
+ "name_sci": "Coriandrum sativum",
+ "family": "Apiaceae",
+ "group": "Rau gia vị",
+ "condition": "Có che",
+ "zone": "R1-CHE",
+ "suitability": "B",
+ "list": 2,
+ "commercial_value": "Trung bình–cao",
+ "calendar": [
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x"
+ ],
+ "params": {
+  "light.dli": {
+   "unit": "mol/m²/ngày",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "light.ppfd": {
+   "unit": "µmol/m²/s",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Tính từ DLI tối ưu ÷ giờ chiếu sáng."
+  },
+  "light.photoperiod": {
+   "unit": "giờ/ngày",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "light.lux": {
+   "unit": "lux",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "PPFD × 54 lux (hệ số ánh nắng GIẢ ĐỊNH); chỉ tham khảo."
+  },
+  "light.shade_max": {
+   "unit": "%",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "temp.day": {
+   "v": 24,
+   "unit": "°C",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "temp.night_min": {
+   "unit": "°C",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "water.daily": {
+   "unit": "L/m²/ngày",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "water.tolerance": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "soil.ph": {
+   "lo": 6,
+   "hi": 7,
+   "unit": "pH",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "soil.ec": {
+   "unit": "mS/cm",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "growth.dat": {
+   "v": 40,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "growth.das": {
+   "v": 50,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Ngày ươm + ngày trồng→thu. Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "growth.harvest_span": {
+   "v": 30,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "nursery.days": {
+   "v": 10,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "spacing.in_row": {
+   "v": 15,
+   "unit": "cm",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "spacing.row": {
+   "v": 20,
+   "unit": "cm",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "density.theory_m2": {
+   "v": 33.33,
+   "unit": "cây/m²",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "10.000 ÷ (hàng × cây), tính trên mặt luống. Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "density.theory_ha": {
+   "v": 333300,
+   "unit": "cây/ha",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ cây/m² mặt luống, chưa trừ rãnh. Mượn từ hồ sơ Excel RT-CHE (rau thơm chung: húng quế, ngò, thì là), chưa riêng cho ngò rí."
+  },
+  "yield.kg_m2": {
+   "unit": "kg/m²/vụ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "yield.t_ha": {
+   "unit": "tấn/ha/vụ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ kg/m² mặt luống."
+  },
+  "yield.marketable": {
+   "unit": "tỷ lệ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "seed.germ_rate": {
+   "unit": "tỷ lệ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "seed.per_g": {
+   "unit": "hạt/g",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "seed.survival": {
+   "unit": "tỷ lệ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "seed.reserve": {
+   "unit": "tỷ lệ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "pests.main": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "companion": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "price.ref": {
+   "unit": "đ/kg",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Giá chợ/sỉ, chưa phải giá tại vườn."
+  }
+ },
+ "cost_norms": {
+  "status": "chua_co",
+  "src": [
+   "THU_VIEN"
+  ],
+  "updated": "2026-12-11"
+ },
+ "notes": "Hồ sơ demo. Các số canh tác mượn từ hồ sơ rau thơm chung RT-CHE và đều là GIẢ ĐỊNH.",
+ "data_origin": {
+  "tai_lieu": [],
+  "nha_cung_cap_giong": [],
+  "khao_nghiem_trai": [],
+  "gia_dinh": [
+   "TG"
+  ]
+ },
+ "aliases": [
+  "COR-001"
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "generated": "2026-12-11",
+ "count": 5,
+ "crops": [
+  {
+   "variety_id": "LET-ROM-001",
+   "crop_id": "LET-ROM",
+   "name_vi": "Xà lách Romain",
+   "name_en": "Romaine Lettuce",
+   "name_sci": "Lactuca sativa var. longifolia",
+   "family": "Asteraceae",
+   "group": "Rau lá",
+   "condition": "Có che",
+   "list": 1,
+   "aliases": [
+    "LET-ROM-001"
+   ],
+   "calendar": [
+    "T",
+    "T",
+    "T",
+    "T",
+    "x",
+    "x",
+    "x",
+    "x",
+    "T",
+    "T",
+    "T",
+    "T"
+   ],
+   "origin": "manual",
+   "excel_code": "XLR-CHE",
+   "das": 84,
+   "thumb": "images/LET-ROM-001-t.webp",
+   "completeness": 0.65,
+   "file": "crops/LET-ROM-001.json"
+  },
+  {
+   "variety_id": "LET-LOL-001",
+   "crop_id": "LET-LOL",
+   "name_vi": "Xà lách búp, lô lô",
+   "name_en": "Butterhead / Lollo lettuce",
+   "name_sci": "Lactuca sativa",
+   "family": "Asteraceae",
+   "group": "Rau lá",
+   "condition": "Có che",
+   "list": 1,
+   "aliases": [
+    "LET-LOL-001"
+   ],
+   "calendar": [
+    "T",
+    "T",
+    "T",
+    "T",
+    "x",
+    "x",
+    "x",
+    "x",
+    "T",
+    "T",
+    "T",
+    "T"
+   ],
+   "origin": "excel_v2",
+   "excel_code": "XL-CHE",
+   "das": 48,
+   "thumb": null,
+   "completeness": 0.42,
+   "file": "crops/LET-LOL-001.json"
+  },
+  {
+   "variety_id": "BRA-PAK-001",
+   "crop_id": "BRA-PAK",
+   "name_vi": "Cải thìa (pak choi)",
+   "name_en": "Pak choi",
+   "name_sci": "Brassica rapa subsp. chinensis",
+   "family": "Brassicaceae",
+   "group": "Rau lá",
+   "condition": "Có che",
+   "list": 1,
+   "aliases": [
+    "BOK-001"
+   ],
+   "calendar": [
+    "T",
+    "T",
+    "T",
+    "T",
+    "T",
+    "T",
+    "T",
+    "T",
+    "T",
+    "T",
+    "T",
+    "T"
+   ],
+   "origin": "excel_v2",
+   "excel_code": "CT-CHE",
+   "das": 42,
+   "thumb": null,
+   "completeness": 0.42,
+   "file": "crops/BRA-PAK-001.json"
+  },
+  {
+   "variety_id": "COR-SAT-001",
+   "crop_id": "COR-SAT",
+   "name_vi": "Ngò rí",
+   "name_en": "Coriander (cilantro)",
+   "name_sci": "Coriandrum sativum",
+   "family": "Apiaceae",
+   "group": "Rau gia vị",
+   "condition": "Có che",
+   "list": 2,
+   "aliases": [
+    "COR-001"
+   ],
+   "calendar": [
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x"
+   ],
+   "origin": "manual",
+   "excel_code": "RT-CHE",
+   "das": 50,
+   "thumb": null,
+   "completeness": 0.14,
+   "file": "crops/COR-SAT-001.json"
+  },
+  {
+   "variety_id": "SOL-LYC-001",
+   "crop_id": "SOL-LYC",
+   "name_vi": "Cà chua",
+   "name_en": "Tomato",
+   "name_sci": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "group": "Rau quả",
+   "condition": "Nhà màng",
+   "list": 3,
+   "aliases": [
+    "TOM-001"
+   ],
+   "calendar": [
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x",
+    "x"
+   ],
+   "origin": "excel_v2",
+   "excel_code": "CC-NM",
+   "das": 90,
+   "thumb": null,
+   "completeness": 0.14,
+   "file": "crops/SOL-LYC-001.json"
+  }
+ ]
+}

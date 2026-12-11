@@ -1,0 +1,523 @@
+{
+ "schema_version": 1,
+ "statuses": {
+  "da_xac_minh": {
+   "label": "Đã xác minh",
+   "hint": "Số đo khảo nghiệm tại trại, đã kiểm tra"
+  },
+  "tham_khao": {
+   "label": "Tham khảo (Reference)",
+   "hint": "Có nguồn tài liệu kỹ thuật hoặc nhà cung cấp giống, chưa thử tại Bảo Lộc"
+  },
+  "gia_dinh": {
+   "label": "Giả định (Assumption)",
+   "hint": "Số tạm để chạy thử, chưa có nguồn đáng tin"
+  },
+  "chua_co": {
+   "label": "Chưa có dữ liệu",
+   "hint": "Không tự điền khi chưa có nguồn"
+  }
+ },
+ "source_types": {
+  "tai_lieu": "Tài liệu kỹ thuật",
+  "nha_cung_cap_giong": "Nhà cung cấp giống",
+  "khao_nghiem_trai": "Khảo nghiệm tại trại",
+  "gia_dinh": "Giả định để chạy thử"
+ },
+ "fields": {
+  "light.ppfd": "PPFD",
+  "light.dli": "DLI",
+  "light.photoperiod": "Thời gian chiếu sáng",
+  "light.lux": "Lux (tham khảo)",
+  "light.shade_max": "Che bóng tối đa",
+  "temp.opt": "Nhiệt độ tối ưu",
+  "temp.range": "Ngưỡng tối thiểu – tối đa (ngày)",
+  "temp.day": "Ban ngày",
+  "temp.night": "Ban đêm",
+  "temp.night_min": "Ban đêm tối thiểu",
+  "temp.germ": "Nhiệt độ nảy mầm",
+  "temp.heat_rule": "Quy tắc chịu nóng",
+  "water.daily": "Lượng nước tham khảo",
+  "water.season": "Tổng nước cả vụ",
+  "water.method": "Phương pháp tưới",
+  "water.by_stage": "Nhu cầu theo giai đoạn",
+  "water.adjust": "Điều chỉnh",
+  "water.tolerance": "Chịu ẩm / úng / hạn",
+  "soil.type": "Loại đất phù hợp",
+  "soil.texture": "Thành phần cơ giới",
+  "soil.ph": "pH tối ưu",
+  "soil.ec": "EC",
+  "soil.om": "Hàm lượng hữu cơ",
+  "soil.drainage": "Khả năng thoát nước",
+  "soil.bed": "Tầng đất, luống",
+  "growth.das": "Gieo → thu (DAS)",
+  "growth.dat": "Trồng → thu (DAT)",
+  "growth.ref_range": "Khoảng tham chiếu",
+  "growth.harvest_span": "Thu kéo dài",
+  "nursery.days": "Số ngày vườn ươm",
+  "nursery.hardening": "Luyện cây trước trồng",
+  "nursery.tray": "Khay ươm",
+  "nursery.true_leaves": "Số lá thật khi cấy",
+  "spacing.in_row": "Cây × cây",
+  "spacing.row": "Hàng × hàng",
+  "spacing.rows_per_bed": "Số hàng/luống",
+  "density.theory_m2": "Mật độ lý thuyết",
+  "density.theory_ha": "Mật độ lý thuyết/ha",
+  "density.actual": "Mật độ thực tế",
+  "yield.kg_m2": "Năng suất lập kế hoạch",
+  "yield.t_ha": "Năng suất/ha",
+  "yield.ref_ca": "Năng suất tham chiếu",
+  "yield.farm": "Năng suất thực tại trại",
+  "yield.marketable": "Tỷ lệ đạt chuẩn",
+  "seed.g_m2": "Lượng hạt/m²",
+  "seed.kg_ha": "Lượng hạt/ha",
+  "seed.per_g": "Số hạt/gram",
+  "seed.germ_rate": "Tỷ lệ nảy mầm",
+  "seed.survival": "Tỷ lệ sống khi trồng",
+  "seed.reserve": "Dự phòng diện tích",
+  "germination.days": "Thời gian nảy mầm",
+  "harvest.cycle": "Chu kỳ thu hoạch",
+  "storage.temp": "Nhiệt độ bảo quản",
+  "storage.rh": "Độ ẩm bảo quản",
+  "storage.days": "Thời gian bảo quản",
+  "product.spec": "Quy cách thành phẩm",
+  "pests.main": "Sâu bệnh hại chủ yếu",
+  "companion": "Cây xen hợp",
+  "price.ref": "Giá bán tham chiếu",
+  "nutri.energy": "Năng lượng",
+  "nutri.protein": "Chất đạm (protein)",
+  "nutri.fiber": "Chất xơ",
+  "nutri.calcium": "Canxi",
+  "nutri.iron": "Sắt",
+  "nutri.potassium": "Kali",
+  "nutri.vit_a": "Vitamin A",
+  "nutri.vit_c": "Vitamin C",
+  "nutri.vit_k": "Vitamin K",
+  "nutri.folate": "Folate"
+ },
+ "env_cards": [
+  {
+   "id": "light",
+   "title": "Ánh sáng",
+   "icon": "sun",
+   "primary": [
+    "light.ppfd"
+   ],
+   "secondary": [
+    "light.dli",
+    "light.photoperiod"
+   ],
+   "detail": [
+    "light.ppfd",
+    "light.dli",
+    "light.photoperiod",
+    "light.lux",
+    "light.shade_max"
+   ]
+  },
+  {
+   "id": "temp",
+   "title": "Nhiệt độ",
+   "icon": "thermo",
+   "primary": [
+    "temp.range",
+    "temp.day"
+   ],
+   "secondary": [
+    "temp.opt"
+   ],
+   "detail": [
+    "temp.opt",
+    "temp.range",
+    "temp.day",
+    "temp.night",
+    "temp.night_min",
+    "temp.germ",
+    "temp.heat_rule"
+   ]
+  },
+  {
+   "id": "water",
+   "title": "Nước tưới",
+   "icon": "drop",
+   "primary": [
+    "water.daily"
+   ],
+   "secondary": [
+    "water.by_stage",
+    "water.adjust"
+   ],
+   "detail": [
+    "water.daily",
+    "water.season",
+    "water.by_stage",
+    "water.method",
+    "water.adjust",
+    "water.tolerance"
+   ]
+  },
+  {
+   "id": "soil",
+   "title": "Đất trồng",
+   "icon": "soil",
+   "primary": [
+    "soil.type",
+    "soil.bed"
+   ],
+   "secondary": [
+    "soil.ph",
+    "soil.ec"
+   ],
+   "detail": [
+    "soil.type",
+    "soil.texture",
+    "soil.ph",
+    "soil.om",
+    "soil.drainage",
+    "soil.bed",
+    "soil.ec"
+   ]
+  }
+ ],
+ "cult_cards": [
+  {
+   "id": "growth",
+   "title": "Thời gian sinh trưởng",
+   "icon": "cal",
+   "primary": [
+    "growth.das"
+   ],
+   "secondary": [
+    "growth.dat"
+   ],
+   "detail": [
+    "growth.das",
+    "growth.dat",
+    "growth.ref_range",
+    "growth.harvest_span"
+   ]
+  },
+  {
+   "id": "nursery",
+   "title": "Thời gian vườn ươm",
+   "icon": "tray",
+   "primary": [
+    "nursery.days"
+   ],
+   "secondary": [
+    "nursery.true_leaves",
+    "nursery.hardening"
+   ],
+   "detail": [
+    "nursery.days",
+    "nursery.hardening",
+    "nursery.tray",
+    "nursery.true_leaves"
+   ]
+  },
+  {
+   "id": "inrow",
+   "title": "Cây × cây",
+   "icon": "space",
+   "primary": [
+    "spacing.in_row"
+   ],
+   "secondary": [],
+   "detail": [
+    "spacing.in_row",
+    "spacing.rows_per_bed",
+    "soil.bed"
+   ]
+  },
+  {
+   "id": "row",
+   "title": "Hàng × hàng",
+   "icon": "rows",
+   "primary": [
+    "spacing.row"
+   ],
+   "secondary": [
+    "spacing.rows_per_bed"
+   ],
+   "detail": [
+    "spacing.row",
+    "spacing.rows_per_bed",
+    "soil.bed"
+   ]
+  },
+  {
+   "id": "density",
+   "title": "Mật độ cây/ha",
+   "icon": "rows",
+   "primary": [
+    "density.theory_ha"
+   ],
+   "secondary": [
+    "density.theory_m2"
+   ],
+   "detail": [
+    "density.theory_ha",
+    "density.theory_m2",
+    "density.actual"
+   ]
+  },
+  {
+   "id": "seed",
+   "title": "Lượng hạt giống/ha",
+   "icon": "seed",
+   "primary": [
+    "seed.kg_ha"
+   ],
+   "secondary": [
+    "seed.g_m2",
+    "seed.per_g"
+   ],
+   "detail": [
+    "seed.kg_ha",
+    "seed.g_m2",
+    "seed.per_g",
+    "seed.germ_rate",
+    "seed.survival",
+    "seed.reserve"
+   ]
+  },
+  {
+   "id": "yieldm2",
+   "title": "Năng suất kg/m²",
+   "icon": "basket",
+   "primary": [
+    "yield.kg_m2"
+   ],
+   "secondary": [
+    "yield.marketable"
+   ],
+   "detail": [
+    "yield.kg_m2",
+    "yield.ref_ca",
+    "yield.farm",
+    "yield.marketable"
+   ]
+  },
+  {
+   "id": "yieldha",
+   "title": "Năng suất tấn/ha",
+   "icon": "basket",
+   "primary": [
+    "yield.t_ha"
+   ],
+   "secondary": [
+    "yield.ref_ca"
+   ],
+   "detail": [
+    "yield.t_ha",
+    "yield.ref_ca",
+    "yield.farm"
+   ]
+  },
+  {
+   "id": "storage",
+   "title": "Bảo quản",
+   "icon": "box",
+   "primary": [
+    "storage.days"
+   ],
+   "secondary": [
+    "storage.temp"
+   ],
+   "detail": [
+    "storage.days",
+    "storage.temp",
+    "storage.rh"
+   ]
+  },
+  {
+   "id": "pests",
+   "title": "Sâu bệnh chủ yếu",
+   "icon": "bug",
+   "primary": [
+    "pests.main"
+   ],
+   "secondary": [],
+   "detail": [
+    "pests.main",
+    "companion"
+   ]
+  }
+ ],
+ "tech_sections": [
+  {
+   "title": "Ánh sáng",
+   "keys": [
+    "light.ppfd",
+    "light.dli",
+    "light.photoperiod",
+    "light.lux",
+    "light.shade_max"
+   ]
+  },
+  {
+   "title": "Nhiệt độ",
+   "keys": [
+    "temp.opt",
+    "temp.range",
+    "temp.day",
+    "temp.night",
+    "temp.night_min",
+    "temp.germ",
+    "temp.heat_rule"
+   ]
+  },
+  {
+   "title": "Nước",
+   "keys": [
+    "water.daily",
+    "water.season",
+    "water.by_stage",
+    "water.method",
+    "water.adjust",
+    "water.tolerance"
+   ]
+  },
+  {
+   "title": "Đất, dinh dưỡng",
+   "keys": [
+    "soil.type",
+    "soil.texture",
+    "soil.ph",
+    "soil.om",
+    "soil.drainage",
+    "soil.bed",
+    "soil.ec"
+   ]
+  },
+  {
+   "title": "Gieo ươm, trồng",
+   "keys": [
+    "nursery.days",
+    "nursery.hardening",
+    "nursery.tray",
+    "nursery.true_leaves",
+    "germination.days",
+    "seed.per_g",
+    "seed.g_m2",
+    "seed.kg_ha",
+    "seed.germ_rate",
+    "seed.survival",
+    "seed.reserve"
+   ]
+  },
+  {
+   "title": "Quy cách, mật độ",
+   "keys": [
+    "spacing.in_row",
+    "spacing.row",
+    "spacing.rows_per_bed",
+    "density.theory_m2",
+    "density.theory_ha",
+    "density.actual"
+   ]
+  },
+  {
+   "title": "Sinh trưởng, thu hoạch",
+   "keys": [
+    "growth.das",
+    "growth.dat",
+    "growth.ref_range",
+    "growth.harvest_span",
+    "harvest.cycle",
+    "yield.kg_m2",
+    "yield.t_ha",
+    "yield.ref_ca",
+    "yield.farm",
+    "yield.marketable"
+   ]
+  },
+  {
+   "title": "Sau thu hoạch, thị trường",
+   "keys": [
+    "storage.temp",
+    "storage.rh",
+    "storage.days",
+    "product.spec",
+    "price.ref"
+   ]
+  },
+  {
+   "title": "Dinh dưỡng (trên 100 g phần ăn được, tươi)",
+   "keys": [
+    "nutri.energy",
+    "nutri.protein",
+    "nutri.fiber",
+    "nutri.calcium",
+    "nutri.iron",
+    "nutri.potassium",
+    "nutri.vit_a",
+    "nutri.vit_c",
+    "nutri.vit_k",
+    "nutri.folate"
+   ]
+  },
+  {
+   "title": "Bảo vệ thực vật",
+   "keys": [
+    "pests.main",
+    "companion"
+   ]
+  }
+ ],
+ "hero_cards": [
+  {
+   "id": "nutri",
+   "title": "Dinh dưỡng",
+   "icon": "heart",
+   "primary": [
+    "nutri.energy"
+   ],
+   "secondary": [
+    "nutri.vit_c",
+    "nutri.iron"
+   ],
+   "detail": [
+    "nutri.energy",
+    "nutri.protein",
+    "nutri.fiber",
+    "nutri.calcium",
+    "nutri.iron",
+    "nutri.potassium",
+    "nutri.vit_a",
+    "nutri.vit_c",
+    "nutri.vit_k",
+    "nutri.folate"
+   ]
+  }
+ ],
+ "tabs": [
+  "tong-quan",
+  "ky-thuat",
+  "quy-trinh",
+  "chi-phi",
+  "san-luong"
+ ],
+ "admin_keys": [
+  "light.ppfd",
+  "light.dli",
+  "light.photoperiod",
+  "light.lux",
+  "temp.range",
+  "temp.opt",
+  "water.daily",
+  "soil.type",
+  "soil.ph",
+  "soil.ec",
+  "soil.om",
+  "growth.das",
+  "growth.dat",
+  "nursery.days",
+  "spacing.in_row",
+  "spacing.row",
+  "density.theory_ha",
+  "seed.kg_ha",
+  "yield.kg_m2",
+  "yield.t_ha"
+ ]
+}

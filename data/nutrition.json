@@ -1,0 +1,515 @@
+{
+ "_source": "S15",
+ "_basis": "100 g phần ăn được, tươi",
+ "_updated": "2026-12-11",
+ "LET-ROM-001": {
+  "nutri.energy": {
+   "v": 17.0,
+   "unit": "kcal/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.protein": {
+   "v": 1.23,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.fiber": {
+   "v": 2.1,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.calcium": {
+   "v": 33.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.iron": {
+   "v": 0.97,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.potassium": {
+   "v": 247.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.vit_a": {
+   "v": 436.0,
+   "unit": "µg RAE/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.vit_c": {
+   "v": 4.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.vit_k": {
+   "v": 102.5,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  },
+  "nutri.folate": {
+   "v": 136.0,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169247: Lettuce, cos or romaine, raw."
+  }
+ },
+ "LET-LOL-001": {
+  "nutri.energy": {
+   "v": 13.0,
+   "unit": "kcal/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.protein": {
+   "v": 1.35,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.fiber": {
+   "v": 1.1,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.calcium": {
+   "v": 35.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.iron": {
+   "v": 1.24,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.potassium": {
+   "v": 238.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.vit_a": {
+   "v": 166.0,
+   "unit": "µg RAE/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.vit_c": {
+   "v": 3.7,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.vit_k": {
+   "v": 102.3,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  },
+  "nutri.folate": {
+   "v": 73.0,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 168429: Lettuce, butterhead (includes boston and bibb types), raw. Dùng số của xà lách búp (butterhead); lô lô chưa có mục riêng."
+  }
+ },
+ "BRA-PAK-001": {
+  "nutri.energy": {
+   "v": 13.0,
+   "unit": "kcal/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.protein": {
+   "v": 1.5,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.fiber": {
+   "v": 1.0,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.calcium": {
+   "v": 105.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.iron": {
+   "v": 0.8,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.potassium": {
+   "v": 252.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.vit_a": {
+   "v": 223.0,
+   "unit": "µg RAE/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.vit_c": {
+   "v": 45.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.vit_k": {
+   "v": 45.5,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  },
+  "nutri.folate": {
+   "v": 66.0,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170390: Cabbage, chinese (pak-choi), raw."
+  }
+ },
+ "SOL-LYC-001": {
+  "nutri.energy": {
+   "v": 18.0,
+   "unit": "kcal/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.protein": {
+   "v": 0.88,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.fiber": {
+   "v": 1.2,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.calcium": {
+   "v": 10.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.iron": {
+   "v": 0.27,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.potassium": {
+   "v": 237.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.vit_a": {
+   "v": 42.0,
+   "unit": "µg RAE/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.vit_c": {
+   "v": 13.7,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.vit_k": {
+   "v": 7.9,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  },
+  "nutri.folate": {
+   "v": 15.0,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 170457: Tomatoes, red, ripe, raw, year round average."
+  }
+ },
+ "COR-SAT-001": {
+  "nutri.energy": {
+   "v": 23.0,
+   "unit": "kcal/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.protein": {
+   "v": 2.13,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.fiber": {
+   "v": 2.8,
+   "unit": "g/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.calcium": {
+   "v": 67.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.iron": {
+   "v": 1.77,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.potassium": {
+   "v": 521.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.vit_a": {
+   "v": 337.0,
+   "unit": "µg RAE/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.vit_c": {
+   "v": 27.0,
+   "unit": "mg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.vit_k": {
+   "v": 310.0,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  },
+  "nutri.folate": {
+   "v": 62.0,
+   "unit": "µg/100 g",
+   "status": "tham_khao",
+   "src": [
+    "S15"
+   ],
+   "updated": "2026-12-11",
+   "note": "USDA FDC 169997: Coriander (cilantro) leaves, raw."
+  }
+ }
+}

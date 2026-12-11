@@ -1,0 +1,361 @@
+{
+ "schema_version": 1,
+ "origin": "excel_v2",
+ "crop_id": "BRA-PAK",
+ "variety_id": "BRA-PAK-001",
+ "variety_name": null,
+ "excel": {
+  "ma_ho_so": "CT-CHE",
+  "ma_cay": "CT"
+ },
+ "name_vi": "Cải thìa (pak choi)",
+ "name_en": "Pak choi",
+ "name_sci": "Brassica rapa subsp. chinensis",
+ "family": "Brassicaceae",
+ "group": "Rau lá",
+ "condition": "Có che",
+ "zone": "R1-CHE",
+ "suitability": "A",
+ "list": 1,
+ "commercial_value": "Trung bình",
+ "calendar": [
+  "T",
+  "T",
+  "T",
+  "T",
+  "T",
+  "T",
+  "T",
+  "T",
+  "T",
+  "T",
+  "T",
+  "T"
+ ],
+ "params": {
+  "light.dli": {
+   "lo": 12,
+   "hi": 17,
+   "unit": "mol/m²/ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "light.ppfd": {
+   "v": 394,
+   "unit": "µmol/m²/s",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Tính từ DLI tối ưu ÷ giờ chiếu sáng."
+  },
+  "light.photoperiod": {
+   "v": 12,
+   "unit": "giờ/ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "light.lux": {
+   "v": 21300,
+   "unit": "lux",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11",
+   "note": "PPFD × 54 lux (hệ số ánh nắng GIẢ ĐỊNH); chỉ tham khảo."
+  },
+  "light.shade_max": {
+   "v": 30,
+   "unit": "%",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "temp.day": {
+   "min": 12,
+   "v": 22,
+   "max": 28,
+   "unit": "°C",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "temp.night_min": {
+   "v": 10,
+   "unit": "°C",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "water.daily": {
+   "v": 4,
+   "unit": "L/m²/ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "water.tolerance": {
+   "text": "ẩm 70%, úng: Kém, hạn: Trung bình",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "soil.ph": {
+   "lo": 6,
+   "hi": 7,
+   "unit": "pH",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "soil.ec": {
+   "lo": 1.2,
+   "hi": 2,
+   "unit": "mS/cm",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "growth.dat": {
+   "v": 32,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "growth.das": {
+   "v": 42,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Ngày ươm + ngày trồng→thu."
+  },
+  "growth.harvest_span": {
+   "v": 0,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "nursery.days": {
+   "v": 10,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "spacing.in_row": {
+   "v": 20,
+   "unit": "cm",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "spacing.row": {
+   "v": 20,
+   "unit": "cm",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "density.theory_m2": {
+   "v": 25.0,
+   "unit": "cây/m²",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "10.000 ÷ (hàng × cây), tính trên mặt luống."
+  },
+  "density.theory_ha": {
+   "v": 250000,
+   "unit": "cây/ha",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ cây/m² mặt luống, chưa trừ rãnh."
+  },
+  "yield.kg_m2": {
+   "v": 1.5,
+   "unit": "kg/m²/vụ",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Dùng để lập kế hoạch; thay bằng số ô thử."
+  },
+  "yield.t_ha": {
+   "v": 15.0,
+   "unit": "tấn/ha/vụ",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ kg/m² mặt luống."
+  },
+  "yield.marketable": {
+   "v": 0.85,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.germ_rate": {
+   "v": 0.85,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.per_g": {
+   "v": 450,
+   "unit": "hạt/g",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.survival": {
+   "v": 0.9,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.reserve": {
+   "v": 0.15,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "pests.main": {
+   "text": "Bọ nhảy, sâu tơ, rệp",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "companion": {
+   "text": "Xà lách",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "price.ref": {
+   "v": 11000,
+   "unit": "đ/kg",
+   "status": "tham_khao",
+   "src": [
+    "S11"
+   ],
+   "updated": "2026-12-11",
+   "note": "Giá chợ/sỉ, chưa phải giá tại vườn."
+  }
+ },
+ "cost_norms": {
+  "status": "gia_dinh",
+  "src": [
+   "THU_VIEN"
+  ],
+  "updated": "2026-12-11",
+  "seed_price_g": 600,
+  "fertilizer_m2": 2000,
+  "pesticide_m2": 300,
+  "water_power_m2": 200,
+  "substrate_m2": 200,
+  "care_h_m2": 0.15,
+  "harvest_h_kg": 0.05,
+  "packaging_kg": 1500
+ },
+ "notes": "S2: quy trình xà lách dùng được cho pak choi; các số khác GIẢ ĐỊNH. NS mô phỏng = mật độ × khối lượng cây ước tính, hạ xuống cho an toàn; thay bằng số ô thử.",
+ "data_origin": {
+  "tai_lieu": [
+   "S2"
+  ],
+  "nha_cung_cap_giong": [],
+  "khao_nghiem_trai": [],
+  "gia_dinh": [
+   "TG",
+   "CAI_DAT"
+  ]
+ },
+ "aliases": [
+  "BOK-001"
+ ]
+}

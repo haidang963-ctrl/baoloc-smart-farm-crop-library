@@ -1,0 +1,401 @@
+{
+ "schema_version": 1,
+ "origin": "excel_v2",
+ "crop_id": "LET-LOL",
+ "variety_id": "LET-LOL-001",
+ "variety_name": null,
+ "excel": {
+  "ma_ho_so": "XL-CHE",
+  "ma_cay": "XL"
+ },
+ "name_vi": "Xà lách búp, lô lô",
+ "name_en": "Butterhead / Lollo lettuce",
+ "name_sci": "Lactuca sativa",
+ "family": "Asteraceae",
+ "group": "Rau lá",
+ "condition": "Có che",
+ "zone": "R1-CHE",
+ "suitability": "A",
+ "list": 1,
+ "commercial_value": "Cao",
+ "calendar": [
+  "T",
+  "T",
+  "T",
+  "T",
+  "x",
+  "x",
+  "x",
+  "x",
+  "T",
+  "T",
+  "T",
+  "T"
+ ],
+ "params": {
+  "light.dli": {
+   "lo": 13,
+   "hi": 17,
+   "unit": "mol/m²/ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "light.ppfd": {
+   "v": 394,
+   "unit": "µmol/m²/s",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Tính từ DLI tối ưu ÷ giờ chiếu sáng."
+  },
+  "light.photoperiod": {
+   "v": 12,
+   "unit": "giờ/ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "light.lux": {
+   "v": 21300,
+   "unit": "lux",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11",
+   "note": "PPFD × 54 lux (hệ số ánh nắng GIẢ ĐỊNH); chỉ tham khảo."
+  },
+  "light.shade_max": {
+   "v": 30,
+   "unit": "%",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "temp.day": {
+   "min": 12,
+   "v": 24,
+   "max": 28,
+   "unit": "°C",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "temp.night_min": {
+   "v": 10,
+   "unit": "°C",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "water.daily": {
+   "v": 4,
+   "unit": "L/m²/ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "water.tolerance": {
+   "text": "ẩm 70%, úng: Kém, hạn: Kém",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "soil.ph": {
+   "lo": 5.5,
+   "hi": 6.5,
+   "unit": "pH",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "soil.ec": {
+   "lo": 1.2,
+   "hi": 1.8,
+   "unit": "mS/cm",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "growth.dat": {
+   "v": 35,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "growth.das": {
+   "v": 48,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Ngày ươm + ngày trồng→thu."
+  },
+  "growth.harvest_span": {
+   "v": 0,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "nursery.days": {
+   "v": 13,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "spacing.in_row": {
+   "v": 20,
+   "unit": "cm",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "spacing.row": {
+   "v": 22,
+   "unit": "cm",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "density.theory_m2": {
+   "v": 22.73,
+   "unit": "cây/m²",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "10.000 ÷ (hàng × cây), tính trên mặt luống."
+  },
+  "density.theory_ha": {
+   "v": 227300,
+   "unit": "cây/ha",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ cây/m² mặt luống, chưa trừ rãnh."
+  },
+  "yield.kg_m2": {
+   "v": 2,
+   "unit": "kg/m²/vụ",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Dùng để lập kế hoạch; thay bằng số ô thử."
+  },
+  "yield.t_ha": {
+   "v": 20,
+   "unit": "tấn/ha/vụ",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ kg/m² mặt luống."
+  },
+  "yield.marketable": {
+   "v": 0.85,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.germ_rate": {
+   "v": 0.85,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.per_g": {
+   "v": 800,
+   "unit": "hạt/g",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "seed.survival": {
+   "v": 0.9,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "seed.reserve": {
+   "v": 0.15,
+   "unit": "tỷ lệ",
+   "status": "gia_dinh",
+   "src": [
+    "CAI_DAT"
+   ],
+   "updated": "2026-12-11"
+  },
+  "pests.main": {
+   "text": "Thối nhũn, sương mai, cháy mép lá (thiếu Ca), rệp",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "companion": {
+   "text": "Hành lá, ngò",
+   "status": "gia_dinh",
+   "src": [
+    "S2",
+    "S3",
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Nhãn Excel 'Hỗn hợp': một phần có nguồn, xem ghi chú hồ sơ."
+  },
+  "price.ref": {
+   "v": 9600,
+   "unit": "đ/kg",
+   "status": "tham_khao",
+   "src": [
+    "S10"
+   ],
+   "updated": "2026-12-11",
+   "note": "Giá chợ/sỉ, chưa phải giá tại vườn."
+  }
+ },
+ "cost_norms": {
+  "status": "gia_dinh",
+  "src": [
+   "THU_VIEN"
+  ],
+  "updated": "2026-12-11",
+  "seed_price_g": 3000,
+  "fertilizer_m2": 2000,
+  "pesticide_m2": 300,
+  "water_power_m2": 200,
+  "substrate_m2": 200,
+  "care_h_m2": 0.15,
+  "harvest_h_kg": 0.05,
+  "packaging_kg": 1500
+ },
+ "notes": "THỰC TẾ: pH, khoảng cách, ươm 12–15 ngày, gieo→thu 30–45 (S3); DLI 17 có quạt / 13 không quạt, 24/19 °C ngày/đêm, EC ~1,5 thủy canh (S2). GIẢ ĐỊNH: T min/max, ẩm, che, nước, hạt/g. NS mô phỏng = mật độ × khối lượng cây ước tính, hạ xuống cho an toàn; thay bằng số ô thử.",
+ "data_origin": {
+  "tai_lieu": [
+   "S2",
+   "S3"
+  ],
+  "nha_cung_cap_giong": [],
+  "khao_nghiem_trai": [],
+  "gia_dinh": [
+   "TG",
+   "CAI_DAT"
+  ]
+ },
+ "aliases": [
+  "LET-LOL-001"
+ ]
+}

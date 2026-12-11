@@ -1,0 +1,266 @@
+{
+ "schema_version": 1,
+ "origin": "excel_v2",
+ "crop_id": "SOL-LYC",
+ "variety_id": "SOL-LYC-001",
+ "variety_name": null,
+ "excel": {
+  "ma_ho_so": "CC-NM",
+  "ma_cay": "CC"
+ },
+ "name_vi": "Cà chua",
+ "name_en": "Tomato",
+ "name_sci": "Solanum lycopersicum",
+ "family": "Solanaceae",
+ "group": "Rau quả",
+ "condition": "Nhà màng",
+ "zone": "R1-CHE",
+ "suitability": "C",
+ "list": 3,
+ "commercial_value": "Cao",
+ "calendar": [
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x",
+  "x"
+ ],
+ "params": {
+  "light.dli": {
+   "unit": "mol/m²/ngày",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "light.ppfd": {
+   "unit": "µmol/m²/s",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Tính từ DLI tối ưu ÷ giờ chiếu sáng."
+  },
+  "light.photoperiod": {
+   "unit": "giờ/ngày",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "light.lux": {
+   "unit": "lux",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "PPFD × 54 lux (hệ số ánh nắng GIẢ ĐỊNH); chỉ tham khảo."
+  },
+  "light.shade_max": {
+   "unit": "%",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "temp.day": {
+   "v": 24,
+   "unit": "°C",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "temp.night_min": {
+   "unit": "°C",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "water.daily": {
+   "unit": "L/m²/ngày",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "water.tolerance": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "soil.ph": {
+   "lo": 6,
+   "hi": 7,
+   "unit": "pH",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "soil.ec": {
+   "unit": "mS/cm",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "growth.dat": {
+   "v": 65,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "growth.das": {
+   "v": 90,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Ngày ươm + ngày trồng→thu."
+  },
+  "growth.harvest_span": {
+   "v": 75,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "nursery.days": {
+   "v": 25,
+   "unit": "ngày",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "spacing.in_row": {
+   "v": 40,
+   "unit": "cm",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "spacing.row": {
+   "v": 100,
+   "unit": "cm",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11"
+  },
+  "density.theory_m2": {
+   "v": 2.5,
+   "unit": "cây/m²",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "10.000 ÷ (hàng × cây), tính trên mặt luống."
+  },
+  "density.theory_ha": {
+   "v": 25000,
+   "unit": "cây/ha",
+   "status": "gia_dinh",
+   "src": [
+    "TG"
+   ],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ cây/m² mặt luống, chưa trừ rãnh."
+  },
+  "yield.kg_m2": {
+   "unit": "kg/m²/vụ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "yield.t_ha": {
+   "unit": "tấn/ha/vụ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Quy đổi từ kg/m² mặt luống."
+  },
+  "yield.marketable": {
+   "unit": "tỷ lệ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "seed.germ_rate": {
+   "unit": "tỷ lệ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "seed.per_g": {
+   "unit": "hạt/g",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "seed.survival": {
+   "unit": "tỷ lệ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "seed.reserve": {
+   "unit": "tỷ lệ",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "pests.main": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "companion": {
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11"
+  },
+  "price.ref": {
+   "unit": "đ/kg",
+   "status": "chua_co",
+   "src": [],
+   "updated": "2026-12-11",
+   "note": "Giá chợ/sỉ, chưa phải giá tại vườn."
+  }
+ },
+ "cost_norms": {
+  "status": "chua_co",
+  "src": [
+   "THU_VIEN"
+  ],
+  "updated": "2026-12-11"
+ },
+ "notes": "Vốn lớn; chỉ xét sau khi rau lá ổn định.",
+ "data_origin": {
+  "tai_lieu": [],
+  "nha_cung_cap_giong": [],
+  "khao_nghiem_trai": [],
+  "gia_dinh": [
+   "TG",
+   "CAI_DAT"
+  ]
+ },
+ "aliases": [
+  "TOM-001"
+ ]
+}

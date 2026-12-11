@@ -1,0 +1,57 @@
+{
+ "updated": "2026-12-11",
+ "status": "gia_dinh",
+ "src": [
+  "CAI_DAT",
+  "CHI_PHI_CO_DINH",
+  "DANH_MUC"
+ ],
+ "lux_per_umol": 54,
+ "reserve": 0.15,
+ "bed_area_m2": 24,
+ "harvest_to_delivery_days": 1,
+ "germ_rate": 0.85,
+ "survival": 0.9,
+ "marketable": 0.85,
+ "labor_day": 300000,
+ "labor_hours_per_day": 8,
+ "rest_days": 5,
+ "bed_utilization": 0.8,
+ "transport_days": 1,
+ "transport_note": "GIẢ ĐỊNH: 1 ngày vận chuyển nội vùng/TP.HCM; Excel v2 chưa có cột này.",
+ "delivery_cost": 300000,
+ "scenarios": {
+  "hien_tai": {
+   "label": "Quy mô hiện tại (PA1)",
+   "veg_area_m2": 384,
+   "general_fixed_year": 120766667,
+   "zone_fixed_year": {
+    "R1-CHE": 3400000
+   },
+   "zone_area_m2": {
+    "R1-CHE": 192,
+    "R1-NT": 192,
+    "X": 250.0
+   }
+  },
+  "mo_rong": {
+   "label": "Mô phỏng mở rộng (PA2)",
+   "veg_area_m2": 1838,
+   "general_fixed_year": 148166667,
+   "zone_fixed_year": {},
+   "zone_area_m2": {}
+  }
+ },
+ "veg_zones": [
+  "R1-CHE",
+  "R1-NT",
+  "R2"
+ ],
+ "climate_bao_loc": {
+  "src": [
+   "S1"
+  ],
+  "status": "tham_khao",
+  "months": []
+ }
+}

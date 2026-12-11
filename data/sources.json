@@ -1,0 +1,102 @@
+{
+ "S12": {
+  "title": "University of Kentucky, Center for Crop Diversification – Romaine Lettuce (CCD-CP-116), 2017",
+  "url": "https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/romaine.pdf",
+  "type": "tai_lieu"
+ },
+ "S13": {
+  "title": "UC ANR Publication 7216 – Leaf Lettuce Production in California, 2011",
+  "url": "https://escholarship.org/content/qt66j865b7/qt66j865b7.pdf",
+  "type": "tai_lieu"
+ },
+ "S14": {
+  "title": "Johnny's Selected Seeds – Parris Island (romaine) organic lettuce seed, trang sản phẩm",
+  "url": "https://www.johnnyseeds.com/vegetables/lettuce/romaine-lettuce-cos/parris-island-organic-lettuce-seed-2234N.11.html",
+  "type": "nha_cung_cap_giong"
+ },
+ "S1": {
+  "title": "Wikipedia Bảo Lộc, bảng khí hậu (Viện KHCN Xây dựng)",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S2": {
+  "title": "Cornell CEA, Leafy greens (GPN 10/2016): DLI, nhiệt độ, pH, EC xà lách; Pythium ở cải bó xôi",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S3": {
+  "title": "Phú Nông, quy trình xà lách Minetto No.9",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S4": {
+  "title": "FAO, Durian",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S5": {
+  "title": "DA Philippines, Mangosteen Production Guide",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S6": {
+  "title": "Báo Lâm Đồng 12/10/2023, sầu riêng xen canh",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S7": {
+  "title": "Kerala Agricultural University, che bóng cho gừng",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S8": {
+  "title": "Khuyến nông Lâm Đồng 2025, phục hồi rau sau mưa lũ",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S9": {
+  "title": "Báo cáo GĐ2 HUESA mục 8.4 (mô hình cải ngọt Lai Châu, 7/2026)",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S10": {
+  "title": "Báo Lâm Đồng 21/12/2025: giá chợ Đà Lạt – xà lách lolo xanh 9.600, coron 26.600, xà lách cuộn 13.200, bó xôi 37.400 đ/kg",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "S11": {
+  "title": "Tuổi Trẻ 31/12/2025: giá sỉ TP.HCM – cải ngọt, cải thìa 9.000–13.000; xà lách gai 14.000–16.000 đ/kg",
+  "url": null,
+  "type": "tai_lieu"
+ },
+ "TG": {
+  "title": "Tác giả tổng hợp: giá trị kỹ thuật phổ biến hoặc ước tính, luôn ghi GIẢ ĐỊNH",
+  "url": null,
+  "type": "gia_dinh"
+ },
+ "CAI_DAT": {
+  "title": "Excel v2, sheet CAI_DAT – tham số mặc định (GIẢ ĐỊNH)",
+  "url": null,
+  "type": "gia_dinh"
+ },
+ "THU_VIEN": {
+  "title": "Excel v2, sheet THU_VIEN – định mức chi phí (GIẢ ĐỊNH)",
+  "url": null,
+  "type": "gia_dinh"
+ },
+ "CHI_PHI_CO_DINH": {
+  "title": "Excel v2, sheet CHI_PHI_CO_DINH – khấu hao, định phí (GIẢ ĐỊNH)",
+  "url": null,
+  "type": "gia_dinh"
+ },
+ "DANH_MUC": {
+  "title": "Excel v2, sheet DANH_MUC – khu, luống, khách hàng",
+  "url": null,
+  "type": "gia_dinh"
+ },
+ "S15": {
+  "title": "USDA FoodData Central, SR Legacy (bản 2018-04) – thành phần dinh dưỡng trên 100 g phần ăn được",
+  "url": "https://fdc.nal.usda.gov/download-datasets/",
+  "type": "tai_lieu"
+ }
+}

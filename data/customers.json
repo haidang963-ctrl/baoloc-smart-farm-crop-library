@@ -1,0 +1,12 @@
+{
+ "updated": "2026-12-11",
+ "customers": [
+  {
+   "code": "KH-001",
+   "name": "Bếp ăn A (VÍ DỤ)",
+   "channel": "Bếp ăn",
+   "spec": "Túi 500 g, rửa sạch",
+   "example": true
+  }
+ ]
+}
