@@ -403,11 +403,12 @@
   /* ---------- PWA: service worker (chạy offline sau lần tải đầu) ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').then(reg => {
-        reg.addEventListener('updatefound', () => {
-          const w = reg.installing;
-          w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('Đã có bản cập nhật. Đóng và mở lại app để dùng bản mới.'); });
-        });
+      const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
+      // Bản mới kích hoạt (skipWaiting + clients.claim) thì tự tải lại một lần để dùng giao diện mới.
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+        reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
       }).catch(() => {});
     });
   }

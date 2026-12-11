@@ -13,6 +13,15 @@ for d, dirs, fs in os.walk(root):
             continue
         files.append(rel)
 files.sort()
+# Gắn ?v=<mã nội dung> vào css/js trong index.html để trình duyệt không dùng bản cũ trong bộ nhớ đệm.
+import re
+idx = os.path.join(root, 'index.html'); html = open(idx, encoding='utf-8').read()
+def stamp(m):
+    p = m.group(2); fp = os.path.join(root, p)
+    if not os.path.exists(fp): return m.group(0)
+    return m.group(1) + p + '?v=' + hashlib.sha256(open(fp, 'rb').read()).hexdigest()[:8] + m.group(3)
+html = re.sub(r'((?:href|src)=")((?:css|js|fonts)/[^"?]+)(?:\?v=[0-9a-f]+)?(")', stamp, html)
+open(idx, 'w', encoding='utf-8').write(html)
 h = hashlib.sha256()
 for f in files:
     h.update(f.encode()); h.update(open(os.path.join(root, f), 'rb').read())
