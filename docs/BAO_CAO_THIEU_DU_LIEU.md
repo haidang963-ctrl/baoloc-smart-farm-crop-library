@@ -33,15 +33,7 @@ Trạng thái lấy trực tiếp từ `data/crops/*.json`. Không có thông s�
 4. Chuyển dần từ Giả định sang Đã xác minh bằng số đo ở ô trồng thử.
 
 ## Ảnh
-Ảnh đang là ảnh minh hoạ từ Wikimedia Commons (trạng thái `demo` trong `data/images.json`), sẽ thay bằng ảnh chụp tại trại.
-
-| Crop ID | Tác giả | Giấy phép |
-|---|---|---|
-| LET-ROM-001 | USDA Agricultural Research Service | Public domain |
-| LET-LOL-001 | DeFacto | CC BY-SA 4.0 |
-| BRA-PAK-001 | Karl-Heinz Wellmann, Wikipedia | CC BY-SA 3.0 |
-| COR-SAT-001 | Schlaghecken Josef | CC BY-SA 4.0 |
-| SOL-LYC-001 | Steffen Bauer (www.saatpilot.de) | CC BY 4.0 |
+Từ 11/12/2026, 5 ảnh chính là **ảnh do chủ trang trại cung cấp** (trạng thái `chu_trai_cung_cap` trong `data/images.json`). Ảnh minh hoạ Wikimedia Commons dùng trước đó đã gỡ. Repo đang công khai, nên chủ trang trại cần chắc chắn có quyền dùng các ảnh này.
 
 ## Không tìm thấy trong dự án
 - File IMAGE_MANIFEST, bản thiết kế PDF và hồ sơ Romaine riêng được nhắc trong yêu cầu không có trong thư mục dự án. App dùng ảnh mẫu Romaine đã duyệt làm chuẩn thiết kế và tự tạo `data/images.json` theo cấu trúc manifest.

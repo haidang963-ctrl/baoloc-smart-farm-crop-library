@@ -253,9 +253,9 @@ body{overscroll-behavior-y:none}
 .gallery figure{background:linear-gradient(160deg,#66bb6a,#1b5e20)}
 .gallery figcaption{top:auto;bottom:54px;font-size:11px;max-width:50%}
 .item .more{grid-column:2/-1;margin-top:0}
-/* Thẻ trên ảnh và thẻ Dinh dưỡng: nền gần như trong suốt hoàn toàn (trắng 3%), không làm mờ ảnh, ô giá trị không có nền.
+/* Thẻ trên ảnh và thẻ Dinh dưỡng: nền trong suốt 92% (trắng 8%), không làm mờ ảnh, ô giá trị không có nền.
    Chữ trắng đậm với bóng đen mạnh nhiều lớp để đọc rõ trên mọi màu ảnh. */
-.env{background:rgba(255,255,255,.03)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1.5px solid rgba(255,255,255,.75);box-shadow:none!important}
+.env{background:rgba(255,255,255,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1.5px solid rgba(255,255,255,.75);box-shadow:none!important}
 .env .pill{background:transparent!important;border:0;padding:2px 4px;font-size:19px;font-weight:800}
 .env .pill small{font-size:14px;font-weight:700}
 .env h3{font-size:17px;font-weight:800}
@@ -263,7 +263,7 @@ body{overscroll-behavior-y:none}
 .env .sub{font-size:14px;font-weight:700}
 .env .nodata{font-style:normal!important;font-weight:800}
 .env>svg{filter:drop-shadow(0 1px 2px #000)}
-.chip-b{background:rgba(255,255,255,.03)!important;border:1.5px solid rgba(255,255,255,.8);box-shadow:none!important}
+.chip-b{background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(255,255,255,.8);box-shadow:none!important}
 .chip-b svg{color:#fff;filter:drop-shadow(0 1px 2px #000)}
 .chip-b small{font-weight:700}
 /* Ảnh rau: tăng nhẹ độ bão hòa, tương phản để màu rõ và đậm hơn, không đổi sắc màu (không dùng hue-rotate) */

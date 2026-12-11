@@ -5,34 +5,32 @@
    {
     "src": "images/LET-ROM-001-1.webp",
     "thumb": "images/LET-ROM-001-t.webp",
-    "w": 1280,
-    "h": 863,
-    "alt": "Cây xà lách Romain (romaine) nguyên bắp",
-    "source": "Wikimedia Commons",
-    "file": "ARS romaine lettuce.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:ARS_romaine_lettuce.jpg",
-    "author": "USDA Agricultural Research Service",
-    "license": "Public domain",
-    "status": "demo",
-    "replace_note": "Ảnh minh họa demo, thay bằng ảnh chụp tại trại.",
-    "focus": "30% 50%"
+    "w": 1024,
+    "h": 1024,
+    "alt": "Xà lách Romain trồng trên luống đất",
+    "source": "Chủ trang trại cung cấp",
+    "credit": "Ảnh do chủ trang trại cung cấp",
+    "author": null,
+    "license": null,
+    "status": "chu_trai_cung_cap",
+    "replace_note": "Ảnh do chủ trang trại gửi ngày 11/12/2026 cho bản demo.",
+    "focus": "75% 50%"
    }
   ],
   "LET-LOL-001": [
    {
     "src": "images/LET-LOL-001-1.webp",
     "thumb": "images/LET-LOL-001-t.webp",
-    "w": 1280,
-    "h": 1280,
-    "alt": "Cây xà lách lô lô xanh (Lollo Bionda) trên luống",
-    "source": "Wikimedia Commons",
-    "file": "Lactuca sativa 'Lollo Bionda'.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Lactuca_sativa_%27Lollo_Bionda%27.jpg",
-    "author": "DeFacto",
-    "license": "CC BY-SA 4.0",
-    "status": "demo",
-    "replace_note": "Ảnh minh họa demo, thay bằng ảnh chụp tại trại.",
-    "focus": "45% 50%"
+    "w": 1200,
+    "h": 1200,
+    "alt": "Xà lách lô lô xanh trên luống",
+    "source": "Chủ trang trại cung cấp",
+    "credit": "Ảnh do chủ trang trại cung cấp",
+    "author": null,
+    "license": null,
+    "status": "chu_trai_cung_cap",
+    "replace_note": "Ảnh do chủ trang trại gửi ngày 11/12/2026 cho bản demo.",
+    "focus": "70% 50%"
    }
   ],
   "BRA-PAK-001": [
@@ -40,50 +38,47 @@
     "src": "images/BRA-PAK-001-1.webp",
     "thumb": "images/BRA-PAK-001-t.webp",
     "w": 1280,
-    "h": 1007,
-    "alt": "Ba cây cải thìa (pak choi) non",
-    "source": "Wikimedia Commons",
-    "file": "Baby Pak Choi (02).JPG",
-    "page": "https://commons.wikimedia.org/wiki/File:Baby_Pak_Choi_%2802%29.JPG",
-    "author": "Karl-Heinz Wellmann, Wikipedia",
-    "license": "CC BY-SA 3.0",
-    "status": "demo",
-    "replace_note": "Ảnh minh họa demo, thay bằng ảnh chụp tại trại.",
-    "focus": "35% 50%"
+    "h": 853,
+    "alt": "Luống cải thìa trong nhà màng",
+    "source": "Chủ trang trại cung cấp",
+    "credit": "Ảnh do chủ trang trại cung cấp",
+    "author": null,
+    "license": null,
+    "status": "chu_trai_cung_cap",
+    "replace_note": "Ảnh do chủ trang trại gửi ngày 11/12/2026 cho bản demo.",
+    "focus": "60% 50%"
    }
   ],
   "COR-SAT-001": [
    {
     "src": "images/COR-SAT-001-1.webp",
     "thumb": "images/COR-SAT-001-t.webp",
-    "w": 1280,
-    "h": 960,
-    "alt": "Thùng ngò rí tươi",
-    "source": "Wikimedia Commons",
-    "file": "Koriander (Coriandrum sativum) Frische Bündel, beim Türken in MA--Josef Schlaghecken.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Koriander_%28Coriandrum_sativum%29_Frische_B%C3%BCndel%2C_beim_T%C3%BCrken_in_MA--Josef_Schlaghecken.jpg",
-    "author": "Schlaghecken Josef",
-    "license": "CC BY-SA 4.0",
-    "status": "demo",
-    "replace_note": "Ảnh minh họa demo, thay bằng ảnh chụp tại trại.",
-    "focus": "50% 50%"
+    "w": 1200,
+    "h": 1200,
+    "alt": "Ngò rí trên luống đất",
+    "source": "Chủ trang trại cung cấp",
+    "credit": "Ảnh do chủ trang trại cung cấp",
+    "author": null,
+    "license": null,
+    "status": "chu_trai_cung_cap",
+    "replace_note": "Ảnh do chủ trang trại gửi ngày 11/12/2026 cho bản demo.",
+    "focus": "70% 50%"
    }
   ],
   "SOL-LYC-001": [
    {
     "src": "images/SOL-LYC-001-1.webp",
     "thumb": "images/SOL-LYC-001-t.webp",
-    "w": 1280,
-    "h": 937,
-    "alt": "Chùm cà chua chín trên cây",
-    "source": "Wikimedia Commons",
-    "file": "Solanum lycopersicum 'Brandywine Red' (tomato), ripe fruits on the plant (SaatPilot).jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Solanum_lycopersicum_%27Brandywine_Red%27_%28tomato%29%2C_ripe_fruits_on_the_plant_%28SaatPilot%29.jpg",
-    "author": "Steffen Bauer (www.saatpilot.de)",
-    "license": "CC BY 4.0",
-    "status": "demo",
-    "replace_note": "Ảnh minh họa demo, thay bằng ảnh chụp tại trại.",
-    "focus": "40% 50%"
+    "w": 1024,
+    "h": 1024,
+    "alt": "Cà chua chín trên giàn trong nhà kính",
+    "source": "Chủ trang trại cung cấp",
+    "credit": "Ảnh do chủ trang trại cung cấp",
+    "author": null,
+    "license": null,
+    "status": "chu_trai_cung_cap",
+    "replace_note": "Ảnh do chủ trang trại gửi ngày 11/12/2026 cho bản demo.",
+    "focus": "100% 50%"
    }
   ]
  }
