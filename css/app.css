@@ -253,3 +253,8 @@ body{overscroll-behavior-y:none}
 .gallery figure{background:linear-gradient(160deg,#66bb6a,#1b5e20)}
 .gallery figcaption{top:auto;bottom:54px;font-size:11px;max-width:50%}
 .item .more{grid-column:2/-1;margin-top:0}
+/* Thẻ môi trường trên ảnh: nền trắng trong suốt 75% (độ phủ 25%), làm mờ ảnh phía sau để chữ vẫn rõ */
+.env{background:rgba(255,255,255,.25);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.45)}
+.env .pill{background:rgba(255,255,255,.25)}
+.env h3,.env .pill,.env .sub{text-shadow:0 0 6px rgba(255,255,255,.9),0 0 2px rgba(255,255,255,.9)}
+.env .sub{color:var(--ink)}

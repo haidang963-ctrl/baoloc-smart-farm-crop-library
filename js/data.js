@@ -19,16 +19,20 @@
     if (dbp) return dbp;
     dbp = new Promise((res, rej) => {
       if (!('indexedDB' in window)) return rej(new Error('no idb'));
-      const r = indexedDB.open('baoloc-crop-library', 1);
-      r.onupgradeneeded = () => { r.result.createObjectStore('overrides', { keyPath: 'variety_id' }); };
+      const r = indexedDB.open('baoloc-crop-library', 2);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('overrides')) d.createObjectStore('overrides', { keyPath: 'variety_id' });
+        if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');   // giỏ hàng / đơn hàng
+      };
       r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
     });
     return dbp;
   }
-  async function tx(mode, fn) {
+  async function tx(mode, fn, store) {
     const d = await db();
     return new Promise((res, rej) => {
-      const t = d.transaction('overrides', mode), st = t.objectStore('overrides'), out = fn(st);
+      const t = d.transaction(store || 'overrides', mode), st = t.objectStore(store || 'overrides'), out = fn(st);
       t.oncomplete = () => res(out && out.result !== undefined ? out.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
     });
   }
@@ -45,6 +49,23 @@
     },
     async clear() { try { await tx('readwrite', s => s.clear()); } catch (e) { ls.set('huesa.ovr.v1', {}); } }
   };
+  // Giỏ hàng: lưu IndexedDB (kho kv, khoá "cart"); giữ bản trong bộ nhớ để giao diện đọc ngay.
+  let cartMem = [];
+  const CART_LS = 'huesa.cart.v1';
+  async function cartLoad() {
+    try {
+      const v = await tx('readonly', s => s.get('cart'), 'kv');
+      if (Array.isArray(v)) cartMem = v;
+      else { cartMem = ls.get(CART_LS, []); if (cartMem.length) await tx('readwrite', s => s.put(cartMem, 'cart'), 'kv'); }
+    } catch (e) { cartMem = ls.get(CART_LS, []); }
+    return cartMem;
+  }
+  function cartSave(l) {
+    cartMem = Array.isArray(l) ? l : [];
+    const copy = JSON.parse(JSON.stringify(cartMem));
+    return tx('readwrite', s => s.put(copy, 'cart'), 'kv').then(() => { try { localStorage.removeItem(CART_LS); } catch (e) {} })
+      .catch(() => ls.set(CART_LS, copy));
+  }
   async function baseCrop(id) {
     const [c, n, im] = await Promise.all([getJSON('crops/' + encodeURIComponent(id) + '.json'), getJSON('nutrition.json').catch(() => ({})), getJSON('images.json').catch(() => ({ images: {} }))]);
     return Object.assign({}, c, { images: (im.images || {})[id] || c.images || [], params: Object.assign({}, c.params, n[id] || {}) });
@@ -68,13 +89,20 @@
     async exportAll() {
       const idx = await getJSON('crops/index.json');
       const crops = await Promise.all(idx.crops.map(c => this.getCrop(c.variety_id)));
-      return { app: 'BAO LOC SMART FARM – Crop Library', version: '0.1.0', exported_at: new Date().toISOString(), crops, overrides: await overrides.all() };
+      return { app: 'BAO LOC SMART FARM – Crop Library', version: '0.1.0', exported_at: new Date().toISOString(), crops, overrides: await overrides.all(), cart: cartMem };
     },
     // Nhận file đã xuất. Chỉ nhận Variety ID có trong thư viện. Trả về số hồ sơ đã nhập.
     async importAll(obj) {
       const idx = await getJSON('crops/index.json'), ids = new Set(idx.crops.map(c => c.variety_id));
-      if (!obj || (!Array.isArray(obj.overrides) && !Array.isArray(obj.crops))) throw new Error('File không đúng định dạng xuất của app.');
+      if (!obj || (!Array.isArray(obj.overrides) && !Array.isArray(obj.crops) && !Array.isArray(obj.cart))) throw new Error('File không đúng định dạng xuất của app.');
       let n = 0;
+      if (Array.isArray(obj.cart)) {
+        const keep = obj.cart.filter(l => l && typeof l === 'object' && ids.has(l.variety));
+        const have = new Set(cartMem.map(l => (l.order || '') + '|' + (l.variety || '') + '|' + (l.created || '')));
+        const add = keep.filter(l => !have.has((l.order || '') + '|' + (l.variety || '') + '|' + (l.created || '')));
+        if (add.length) await cartSave(cartMem.concat(add));
+        this._cartImported = add.length;
+      }
       if (Array.isArray(obj.overrides) && obj.overrides.length) {
         for (const o of obj.overrides) if (o && ids.has(o.variety_id) && o.params && typeof o.params === 'object') { await overrides.put({ variety_id: o.variety_id, params: o.params, updated: o.updated || '' }); n++; }
       } else {
@@ -92,7 +120,7 @@
       has(id) { return this.all().includes(id); },
       toggle(id) { const a = this.all(); const i = a.indexOf(id); i < 0 ? a.push(id) : a.splice(i, 1); ls.set('huesa.fav.v1', a); return i < 0; }
     },
-    cart: { all: () => ls.get('huesa.cart.v1', []), save: l => ls.set('huesa.cart.v1', l) },
+    cart: { load: cartLoad, all: () => cartMem.slice(), save: cartSave },
     prefs: { get: (k, d) => ls.get('huesa.pref.' + k, d), set: (k, v) => ls.set('huesa.pref.' + k, v) }
   };
 })();

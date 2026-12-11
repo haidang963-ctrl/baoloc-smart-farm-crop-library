@@ -241,15 +241,18 @@
     const plans = lines.map((l, i) => C.plan(crops[i], st.S, l, sk));
     const orders = [...new Set(lines.map(l => l.order))];
     const tot = { rev: 0, cost: 0, prof: 0, area: 0 };
+    const M = (x, miss) => miss ? 'Chưa có giá' : C.money(x);
+    const noPrice = ix => ix.some(i => plans[i].revenue == null);
+    const allIx = lines.map((l, i) => i);
     let html = orders.map(o => {
       const ix = lines.map((l, i) => l.order === o ? i : -1).filter(i => i >= 0);
       const s = ix.reduce((a, i) => ({ rev: a.rev + (plans[i].revenue || 0), cost: a.cost + (plans[i].cost_total || 0), prof: a.prof + (plans[i].profit || 0), area: a.area + (plans[i].area || 0) }), { rev: 0, cost: 0, prof: 0, area: 0 });
       Object.keys(tot).forEach(k => tot[k] += s[k]);
       return '<div class="order"><h3><span>' + esc(o) + '</span><span class="small">' + esc(lines[ix[0]].customer) + '</span></h3>' +
         ix.map(i => '<div class="line"><div class="row"><b>' + esc(crops[i].name_vi) + ' · ' + C.fmtN(+lines[i].kg, 1) + ' kg</b><button class="ib" data-del="' + i + '" aria-label="Xóa dòng">' + U.icon('trash') + '</button></div>' + planHTML(plans[i], crops[i], true) + '</div>').join('') +
-        '<div class="kpis" style="padding:0;margin-top:6px"><div class="kpi"><b>' + C.money(s.rev) + '</b><span>Doanh thu đơn</span></div><div class="kpi' + (s.prof < 0 ? ' neg' : '') + '"><b>' + C.money(s.prof) + '</b><span>Lãi đơn (chi phí ' + C.money(s.cost) + ')</span></div></div></div>';
+        '<div class="kpis" style="padding:0;margin-top:6px"><div class="kpi"><b>' + M(s.rev, noPrice(ix)) + '</b><span>Doanh thu đơn</span></div><div class="kpi' + (s.prof < 0 && !noPrice(ix) ? ' neg' : '') + '"><b>' + M(s.prof, noPrice(ix)) + '</b><span>Lãi đơn (chi phí ' + C.money(s.cost) + ')</span></div></div></div>';
     }).join('');
-    html += '<div class="kpis" style="margin-top:6px"><div class="kpi"><b>' + C.fmtN(tot.area, 1) + ' m²</b><span>Tổng diện tích cần</span></div><div class="kpi' + (tot.prof < 0 ? ' neg' : '') + '"><b>' + C.money(tot.prof) + '</b><span>Tổng lãi · doanh thu ' + C.money(tot.rev) + '</span></div></div>' +
+    html += '<div class="kpis" style="margin-top:6px"><div class="kpi"><b>' + C.fmtN(tot.area, 1) + ' m²</b><span>Tổng diện tích cần</span></div><div class="kpi' + (tot.prof < 0 && !noPrice(allIx) ? ' neg' : '') + '"><b>' + M(tot.prof, noPrice(allIx)) + '</b><span>Tổng lãi · doanh thu ' + M(tot.rev, noPrice(allIx)) + '</span></div></div>' +
       '<div class="btns"><button class="btn sm ghost" id="cCopy">' + U.icon('copy') + 'Sao chép sang Excel (DON_HANG)</button><button class="btn sm ghost" id="cClear">' + U.icon('trash') + 'Xóa giỏ</button></div>';
     box.innerHTML = html;
     box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { const a = D.cart.all(); a.splice(+b.dataset.del, 1); D.cart.save(a); drawCart(); updateCount(); }));
@@ -346,7 +349,7 @@
     });
     $('#aImp').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { const n = await D.importAll(JSON.parse(await f.text())); toast(n ? 'Đã nhập chỉnh sửa cho ' + n + ' hồ sơ.' : 'File không có chỉnh sửa nào khác dữ liệu gốc.'); renderAdmin(); }
+      try { const n = await D.importAll(JSON.parse(await f.text())); const k = D._cartImported || 0; D._cartImported = 0; toast((n ? 'Đã nhập chỉnh sửa cho ' + n + ' hồ sơ.' : 'Không có thông số nào khác dữ liệu gốc.') + (k ? ' Thêm ' + k + ' dòng giỏ hàng.' : '')); renderAdmin(); }
       catch (err) { toast('Không nhập được: ' + err.message); }
     });
   }
@@ -392,7 +395,7 @@
   $('#btnFav').addEventListener('click', () => { if (!st.crop) return; const on = D.favorites.toggle(st.crop.variety_id); $('#btnFav').setAttribute('aria-pressed', on); toast(on ? 'Đã thêm vào yêu thích' : 'Đã bỏ yêu thích'); });
   window.addEventListener('hashchange', route);
 
-  Promise.all([D.getIndex(), D.getSchema(), D.getSettings(), D.getSources(), D.getCustomers()]).then(([i, s, S, src, cu]) => {
+  Promise.all([D.getIndex(), D.getSchema(), D.getSettings(), D.getSources(), D.getCustomers(), D.cart.load()]).then(([i, s, S, src, cu]) => {
     Object.assign(st, { idx: i, schema: s, S, src, cust: cu }); U.setSchema(s); return route();
   }).catch(e => { view.innerHTML = '<p class="empty">Không tải được dữ liệu: ' + esc(e.message) + '</p>'; })
     .finally(() => { const sp = $('#splash'); if (sp) { sp.classList.add('off'); setTimeout(() => sp.remove(), 400); } });
