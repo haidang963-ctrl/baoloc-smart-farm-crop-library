@@ -22,3 +22,13 @@ Chạy tự động bằng Chrome (Playwright), màn hình 440×956 @3x (giả �
 
 ## Chưa kiểm được
 - Chưa thử trên iPhone thật: Safari iOS chỉ kiểm được trên máy thật. Màn hình chờ (splash) của iOS và vùng Dynamic Island cần anh xác nhận khi cài.
+
+## Bổ sung 11/12/2026: Giỏ hàng
+| Hạng mục | Kết quả |
+|---|---|
+| Tab Giỏ hàng nằm giữa Chi phí và Sản lượng | Đạt |
+| Ngày giao = 05/01/2027 + 25 (vườn ươm) + 56 (trồng→thu) + 1 (thu hoạch) + 1 (vận chuyển) = 29/03/2027 (Romaine, 50 kg) | Đạt |
+| Diện tích 33,8 m² · 2 luống, số cây, lượng hạt, chi phí ước tính hiện đủ | Đạt |
+| Đơn lưu trong IndexedDB, tải lại trang vẫn còn, mở offline vẫn còn | Đạt |
+| Xuất JSON có kèm giỏ hàng; nhập lại không tạo dòng trùng | Đạt |
+| Cây chưa có giá bán: doanh thu, lãi hiện "Chưa có giá", không hiện 0 đ | Đạt |
