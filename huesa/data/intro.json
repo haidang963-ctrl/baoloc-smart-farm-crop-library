@@ -1,0 +1,218 @@
+{
+ "_huong_dan": "Sửa chữ và ảnh của từng trang giới thiệu ngay trong tệp này, không cần sửa mã. layout: full (một ảnh lớn), mosaic (ghép nhiều ảnh), journey (ảnh lớn + các bước). Ảnh đặt trong images/intro/, src là ảnh lớn, small là ảnh nhỏ cho điện thoại. credit ghi nguồn ảnh. Thêm trang mới bằng cách thêm một mục vào slides.",
+ "autoplay_seconds": 8,
+ "slides": [
+  {
+   "id": "chao-mung",
+   "layout": "full",
+   "accent": "sun",
+   "kicker": "Chào mừng đến với",
+   "title": "HUESA SMART FARM",
+   "text": "Tươi lành từ nông trại – An tâm trên từng bữa ăn.",
+   "images": [
+    {
+     "src": "images/intro/p1-ruong-xa-lach.webp",
+     "small": "images/intro/p1-ruong-xa-lach-s.webp",
+     "w": 1920,
+     "h": 720,
+     "alt": "Những hàng xà lách xanh dưới nắng sớm, núi phía xa",
+     "focus": "50% 70%",
+     "credit": "Ảnh trại cung cấp"
+    }
+   ]
+  },
+  {
+   "id": "the-gioi-rau-cu",
+   "layout": "mosaic",
+   "accent": "tomato",
+   "kicker": "Thế giới rau củ tươi sạch",
+   "title": "Tươi ngon từ những điều tự nhiên.",
+   "text": "Rau lá, rau củ quả, rau gia vị – mỗi loại một màu, một vị.",
+   "images": [
+    {
+     "src": "images/intro/p2-rau-la.webp",
+     "small": "images/intro/p2-rau-la-s.webp",
+     "w": 1400,
+     "h": 1050,
+     "alt": "Xà lách xanh và xà lách đỏ cận cảnh, đọng nước",
+     "label": "Rau lá",
+     "credit": "Ảnh trại cung cấp"
+    },
+    {
+     "src": "images/intro/p2-vuon-luong.webp",
+     "small": "images/intro/p2-vuon-luong-s.webp",
+     "w": 1200,
+     "h": 675,
+     "alt": "Vườn luống gỗ trồng xà lách, bắp cải tím, hành, cà rốt",
+     "label": "Vườn rau",
+     "credit": "Ảnh trại cung cấp"
+    },
+    {
+     "src": "images/intro/p2-ca-rot.webp",
+     "small": "images/intro/p2-ca-rot-s.webp",
+     "w": 1150,
+     "h": 1150,
+     "alt": "Bó cà rốt tươi còn lá",
+     "label": "Rau củ",
+     "credit": "Ảnh trại cung cấp"
+    },
+    {
+     "src": "images/intro/p2-ca-chua.webp",
+     "small": "images/intro/p2-ca-chua-s.webp",
+     "w": 1024,
+     "h": 1024,
+     "alt": "Cà chua chín đỏ trên giàn",
+     "focus": "80% 50%",
+     "label": "Cà chua",
+     "credit": "Ảnh trại cung cấp"
+    }
+   ]
+  },
+  {
+   "id": "hanh-trinh",
+   "layout": "journey",
+   "accent": "carrot",
+   "kicker": "Từ hạt giống đến thu hoạch",
+   "title": "Mỗi sản phẩm đều có một hành trình.",
+   "text": "",
+   "steps": [
+    {
+     "icon": "c-seed",
+     "label": "Hạt giống"
+    },
+    {
+     "icon": "c-tray",
+     "label": "Gieo ươm"
+    },
+    {
+     "icon": "c-rows",
+     "label": "Cây con"
+    },
+    {
+     "icon": "c-grow",
+     "label": "Lớn trên luống"
+    },
+    {
+     "icon": "c-cal",
+     "label": "Thu hoạch"
+    },
+    {
+     "icon": "c-box",
+     "label": "Sơ chế, đóng gói"
+    }
+   ],
+   "images": [
+    {
+     "src": "images/intro/p3-romain.webp",
+     "small": "images/intro/p3-romain-s.webp",
+     "w": 1024,
+     "h": 1024,
+     "alt": "Cây xà lách Romain trưởng thành trên luống đất",
+     "focus": "50% 45%",
+     "credit": "Ảnh trại cung cấp"
+    },
+    {
+     "src": "images/intro/p3-cay-con.webp",
+     "small": "images/intro/p3-cay-con-s.webp",
+     "w": 780,
+     "h": 520,
+     "alt": "Cây con mọc bên cạnh xà lách",
+     "focus": "85% 80%",
+     "label": "Cây con",
+     "credit": "Ảnh minh họa từ hồ sơ cây cũ"
+    }
+   ]
+  },
+  {
+   "id": "vuon-cay-an-trai",
+   "layout": "mosaic",
+   "accent": "mint",
+   "kicker": "Vườn cây ăn trái · măng cụt ~1,5 ha · sầu riêng ~1,5 ha",
+   "title": "Nuôi dưỡng giá trị xanh từ hôm nay cho ngày mai.",
+   "text": "",
+   "images": [
+    {
+     "src": "images/intro/p4-mang-cut-cay.webp",
+     "small": "images/intro/p4-mang-cut-cay-s.webp",
+     "w": 1200,
+     "h": 991,
+     "alt": "Chùm măng cụt chín tím trên cành",
+     "label": "Măng cụt ~1,5 ha",
+     "credit": "Ảnh trại cung cấp"
+    },
+    {
+     "src": "images/intro/p4-sau-rieng-cay.webp",
+     "small": "images/intro/p4-sau-rieng-cay-s.webp",
+     "w": 1600,
+     "h": 1066,
+     "alt": "Trái sầu riêng treo dưới tán cây trong vườn",
+     "label": "Sầu riêng ~1,5 ha",
+     "credit": "Ảnh trại cung cấp"
+    },
+    {
+     "src": "images/intro/p4-mang-cut-bo.webp",
+     "small": "images/intro/p4-mang-cut-bo-s.webp",
+     "w": 690,
+     "h": 480,
+     "alt": "Măng cụt bổ đôi, múi trắng",
+     "credit": "Ảnh trại cung cấp"
+    },
+    {
+     "src": "images/intro/p4-sau-rieng-mui.webp",
+     "small": "images/intro/p4-sau-rieng-mui-s.webp",
+     "w": 800,
+     "h": 686,
+     "alt": "Sầu riêng bổ ra, múi vàng",
+     "credit": "Ảnh trại cung cấp"
+    }
+   ]
+  },
+  {
+   "id": "nong-trai-den-ban-an",
+   "layout": "mosaic",
+   "accent": "sun",
+   "kicker": "Từ nông trại đến bàn ăn",
+   "title": "Chọn rau tươi – Chọn lối sống lành mạnh.",
+   "text": "",
+   "images": [
+    {
+     "src": "images/intro/p5-thung-rau.webp",
+     "small": "images/intro/p5-thung-rau-s.webp",
+     "w": 1248,
+     "h": 832,
+     "alt": "Thùng gỗ đầy rau củ vừa hái: xà lách, cà chua, cà rốt, ớt chuông vàng",
+     "label": "Từ vườn tới bàn ăn",
+     "credit": "Ảnh trại cung cấp"
+    },
+    {
+     "src": "images/intro/p5-toan-canh.webp",
+     "small": "images/intro/p5-toan-canh-s.webp",
+     "w": 1920,
+     "h": 1080,
+     "alt": "Toàn cảnh nông trại nhìn từ trên cao: ao nước, nhà xưởng, vườn cây",
+     "label": "Toàn cảnh nông trại",
+     "credit": "Ảnh trại cung cấp"
+    }
+   ],
+   "actions": [
+    {
+     "label": "Khám phá sản phẩm",
+     "href": "#thu-vien",
+     "primary": true
+    },
+    {
+     "label": "Đến thư viện cây trồng",
+     "href": "#thu-vien"
+    },
+    {
+     "label": "Xem về nông trại",
+     "href": "#gioi-thieu"
+    },
+    {
+     "label": "Đặt lịch tham quan",
+     "href": "#tham-quan"
+    }
+   ]
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 Chạy mỗi khi sửa file: python3 -I tools/build_sw.py ."""
 import hashlib, json, os, sys
 root = sys.argv[1] if len(sys.argv) > 1 else '.'
-skip_dirs = {'tools', 'pdf', '.git', 'docs', 'test'}
+skip_dirs = {'tools', 'pdf', '.git', 'docs', 'test', 'huesa'}
 files = []
 for d, dirs, fs in os.walk(root):
     dirs[:] = [x for x in dirs if x not in skip_dirs and not x.startswith('.')]

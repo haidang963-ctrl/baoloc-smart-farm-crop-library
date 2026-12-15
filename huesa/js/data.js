@@ -1,0 +1,367 @@
+/* Lớp dữ liệu duy nhất của app (0.2.0).
+   Hai chế độ:
+   - "local" : chưa điền js/config.js → dùng như bản 0.1.0: đọc data/db-snapshot.json (bản chụp đúng dạng bảng Supabase),
+     chỉnh sửa lưu trên thiết bị này (IndexedDB), có nhật ký sửa trên máy.
+   - "server": đã điền js/config.js → đọc/ghi Supabase (đăng nhập, phân quyền RLS, nhật ký thay đổi trên máy chủ).
+     Bản dữ liệu tải về được lưu vào IndexedDB để mở offline (chỉ xem).
+   Giỏ hàng, yêu thích, tùy chọn: vẫn lưu trên thiết bị (đơn hàng lên máy chủ ở sprint sau). */
+(function () {
+  const CFG = window.APP_CONFIG || {};
+  const SERVER = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase && window.supabase.createClient);
+  const BASE = 'data/';
+  const cache = new Map();
+  async function getJSON(path) {
+    if (cache.has(path)) return cache.get(path);
+    const p = fetch(BASE + path).then(r => { if (!r.ok) throw new Error('Không tải được ' + path + ' (' + r.status + ')'); return r.json(); });
+    cache.set(path, p); p.catch(() => cache.delete(path));
+    return p;
+  }
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* bỏ qua */ } }
+  };
+  // IndexedDB tối giản, có dự phòng localStorage nếu trình duyệt chặn IndexedDB.
+  let dbp = null;
+  function db() {
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      if (!('indexedDB' in window)) return rej(new Error('no idb'));
+      const r = indexedDB.open('baoloc-crop-library', 2);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('overrides')) d.createObjectStore('overrides', { keyPath: 'variety_id' });
+        if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');   // giỏ hàng, bản dữ liệu offline, nhật ký trên máy
+      };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return dbp;
+  }
+  async function tx(mode, fn, store) {
+    const d = await db();
+    return new Promise((res, rej) => {
+      const t = d.transaction(store || 'overrides', mode), st = t.objectStore(store || 'overrides'), out = fn(st);
+      t.oncomplete = () => res(out && out.result !== undefined ? out.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  }
+  const kv = {
+    async get(k, d) { try { const v = await tx('readonly', s => s.get(k), 'kv'); return v === undefined ? d : v; } catch (e) { return ls.get('huesa.kv.' + k, d); } },
+    async set(k, v) { try { await tx('readwrite', s => s.put(v, k), 'kv'); } catch (e) { ls.set('huesa.kv.' + k, v); } },
+    async del(k) { try { await tx('readwrite', s => s.delete(k), 'kv'); } catch (e) { ls.del('huesa.kv.' + k); } }
+  };
+  const overrides = {
+    async all() { try { return await tx('readonly', s => s.getAll()) || []; } catch (e) { return Object.values(ls.get('huesa.ovr.v1', {})); } },
+    async get(id) { try { return await tx('readonly', s => s.get(id)) || null; } catch (e) { return ls.get('huesa.ovr.v1', {})[id] || null; } },
+    async put(rec) {
+      try { await tx('readwrite', s => s.put(rec)); }
+      catch (e) { const a = ls.get('huesa.ovr.v1', {}); a[rec.variety_id] = rec; ls.set('huesa.ovr.v1', a); }
+    },
+    async remove(id) {
+      try { await tx('readwrite', s => s.delete(id)); }
+      catch (e) { const a = ls.get('huesa.ovr.v1', {}); delete a[id]; ls.set('huesa.ovr.v1', a); }
+    },
+    async clear() { try { await tx('readwrite', s => s.clear()); } catch (e) { ls.set('huesa.ovr.v1', {}); } }
+  };
+  // Giỏ hàng: lưu IndexedDB (kho kv, khoá "cart"); giữ bản trong bộ nhớ để giao diện đọc ngay.
+  let cartMem = [];
+  const CART_LS = 'huesa.cart.v1';
+  async function cartLoad() {
+    try {
+      const v = await tx('readonly', s => s.get('cart'), 'kv');
+      if (Array.isArray(v)) cartMem = v;
+      else { cartMem = ls.get(CART_LS, []); if (cartMem.length) await tx('readwrite', s => s.put(cartMem, 'cart'), 'kv'); }
+    } catch (e) { cartMem = ls.get(CART_LS, []); }
+    return cartMem;
+  }
+  function cartSave(l) {
+    cartMem = Array.isArray(l) ? l : [];
+    const copy = JSON.parse(JSON.stringify(cartMem));
+    return tx('readwrite', s => s.put(copy, 'cart'), 'kv').then(() => { try { localStorage.removeItem(CART_LS); } catch (e) { /* bỏ qua */ } })
+      .catch(() => ls.set(CART_LS, copy));
+  }
+
+  /* ---------- Supabase ---------- */
+  const sb = SERVER ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'huesa-auth' }
+  }) : null;
+  function fail(error) {
+    if (!error) return;
+    const m = error.message || String(error);
+    if (/Invalid login credentials/i.test(m)) throw new Error('Sai email hoặc mật khẩu.');
+    if (/Email not confirmed/i.test(m)) throw new Error('Tài khoản chưa được xác nhận. Nhờ chủ trại kiểm tra.');
+    if (/row-level security|permission denied/i.test(m)) throw new Error('Tài khoản của bạn không có quyền làm việc này.');
+    if (/lo_le_hi/.test(m)) throw new Error('Giá trị "Từ" phải nhỏ hơn hoặc bằng "Đến".');
+    if (/xac_minh_phai_co_nguon/.test(m)) throw new Error('Thông số "Đã xác minh" phải ghi mã nguồn.');
+    if (/chua_co_khong_co_so/.test(m)) throw new Error('"Chưa có dữ liệu" thì không được có số.');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
+    throw new Error(m);
+  }
+  // PostgREST trả tối đa 1000 dòng mỗi lần: đọc theo trang.
+  async function fetchAll(table, cols, order) {
+    const out = [], step = 1000;
+    for (let from = 0; ; from += step) {
+      let q = sb.from(table).select(cols);
+      for (const o of order) q = q.order(o);
+      const { data, error } = await q.range(from, from + step - 1); fail(error);
+      out.push(...data);
+      if (data.length < step) return out;
+    }
+  }
+  async function serverRows() {
+    const [crops, varieties, variety_params, code_aliases, sources, settings] = await Promise.all([
+      fetchAll('crops', 'crop_id,name_vi,name_en,name_sci,family,group_name', ['crop_id']),
+      fetchAll('varieties', 'variety_id,crop_id,variety_name,condition,zone_legacy,suitability,list_no,commercial_value,calendar,calendar_note,notes,cost_norms,data_origin,images,origin,updated_at,active', ['variety_id']),
+      fetchAll('variety_params', 'variety_id,param_key,lo,hi,v,min_v,max_v,text_v,unit,status,src,note,updated', ['variety_id', 'param_key']),
+      fetchAll('code_aliases', 'alias,kind,variety_id,crop_id,note', ['alias']),
+      fetchAll('sources', 'code,title,url,type,note', ['code']),
+      fetchAll('settings', 'key,value,status,src,note', ['key'])
+    ]);
+    return { generated: new Date().toISOString(), crops, varieties: varieties.filter(v => v.active !== false), variety_params, code_aliases, sources, settings };
+  }
+
+  /* ---------- Bảng dữ liệu → hồ sơ cây (cùng dạng JSON của bản 0.1.0) ---------- */
+  let rowsP = null, model = null;
+  async function loadRows(force) {
+    if (rowsP && !force) return rowsP;
+    rowsP = (async () => {
+      if (!SERVER) { const r = await getJSON('db-snapshot.json'); r._from = 'snapshot'; return r; }
+      try { const r = await serverRows(); await kv.set('rows', r); r._from = 'server'; return r; }
+      catch (e) {
+        const c = await kv.get('rows', null);
+        if (c) { c._from = 'cache'; return c; }
+        throw e;
+      }
+    })();
+    rowsP.catch(() => { rowsP = null; });
+    return rowsP;
+  }
+  function paramOf(r) {
+    const p = { status: r.status || 'chua_co', src: r.src || [], updated: r.updated || '' };
+    if (r.lo != null) p.lo = Number(r.lo);
+    if (r.hi != null) p.hi = Number(r.hi);
+    if (r.v != null) p.v = Number(r.v);
+    if (r.min_v != null) p.min = Number(r.min_v);
+    if (r.max_v != null) p.max = Number(r.max_v);
+    if (r.text_v) p.text = r.text_v;
+    if (r.unit) p.unit = r.unit;
+    if (r.note) p.note = r.note;
+    return p;
+  }
+  function build(rows) {
+    const crops = new Map(rows.crops.map(c => [c.crop_id, c]));
+    const params = new Map();
+    for (const r of rows.variety_params) { if (!params.has(r.variety_id)) params.set(r.variety_id, {}); params.get(r.variety_id)[r.param_key] = paramOf(r); }
+    const byCrop = new Map(), byVar = new Map();
+    for (const a of rows.code_aliases) {
+      if (a.variety_id) { if (!byVar.has(a.variety_id)) byVar.set(a.variety_id, []); byVar.get(a.variety_id).push(a); }
+      else if (a.crop_id) { if (!byCrop.has(a.crop_id)) byCrop.set(a.crop_id, []); byCrop.get(a.crop_id).push(a); }
+    }
+    const full = new Map(), index = [];
+    for (const v of rows.varieties) {
+      const c = crops.get(v.crop_id) || {}, p = params.get(v.variety_id) || {};
+      const al = (byVar.get(v.variety_id) || []).concat(byCrop.get(v.crop_id) || []);
+      const hoso = al.find(a => a.kind === 'excel_ma_ho_so'), macay = al.find(a => a.kind === 'excel_ma_cay');
+      const aliases = [...new Set([v.variety_id].concat(al.map(a => a.alias)))];
+      const imgs = Array.isArray(v.images) ? v.images : [];
+      const crop = {
+        schema_version: 1, origin: v.origin, crop_id: v.crop_id, variety_id: v.variety_id, variety_name: v.variety_name,
+        excel: { ma_ho_so: hoso ? hoso.alias : null, ma_cay: macay ? macay.alias : null, note: (hoso && hoso.note) || undefined },
+        name_vi: c.name_vi, name_en: c.name_en, name_sci: c.name_sci, family: c.family, group: c.group_name,
+        condition: v.condition, zone: v.zone_legacy, suitability: v.suitability, list: v.list_no, commercial_value: v.commercial_value,
+        calendar: v.calendar || [], calendar_note: v.calendar_note, params: p, cost_norms: v.cost_norms || {}, notes: v.notes,
+        data_origin: v.data_origin || {}, aliases, images: imgs, updated_at: v.updated_at
+      };
+      full.set(v.variety_id, crop);
+      const vals = Object.values(p), g = p['growth.das'] || {};
+      index.push({
+        variety_id: v.variety_id, crop_id: v.crop_id, name_vi: c.name_vi, name_en: c.name_en, name_sci: c.name_sci, family: c.family,
+        group: c.group_name, condition: v.condition, list: v.list_no, aliases, calendar: v.calendar || [], origin: v.origin,
+        excel_code: crop.excel.ma_ho_so, das: g.v != null ? g.v : g.hi, thumb: imgs[0] ? (imgs[0].thumb || imgs[0].src) : null,
+        completeness: Math.round(Math.min(1, vals.filter(x => x.status !== 'chua_co').length / Math.max(1, vals.length)) * 100) / 100
+      });
+    }
+    // Hồ sơ có ảnh lên trước (giống thứ tự bản 0.1.0), rồi theo danh sách ưu tiên và tên.
+    index.sort((a, b) => (b.thumb ? 1 : 0) - (a.thumb ? 1 : 0) || (a.list || 9) - (b.list || 9) || String(a.name_vi).localeCompare(String(b.name_vi), 'vi'));
+    const settings = {};
+    for (const s of rows.settings) settings[s.key] = s.value;
+    if (!settings.updated) settings.updated = String(rows.generated || '').slice(0, 10);
+    const sources = {};
+    for (const s of rows.sources) sources[s.code] = { title: s.title, url: s.url || undefined, type: s.type, note: s.note || undefined };
+    return { index: { generated: rows.generated, count: index.length, from: rows._from, crops: index }, full, settings, sources };
+  }
+  async function getModel(force) {
+    if (model && !force) return model;
+    model = build(await loadRows(force));
+    return model;
+  }
+  async function baseCrop(id) {
+    const m = await getModel(), c = m.full.get(id);
+    if (!c) throw new Error('Không có hồ sơ ' + id);
+    return JSON.parse(JSON.stringify(c));
+  }
+
+  /* ---------- Đăng nhập, vai trò ---------- */
+  const ROLES = { owner: 'Chủ trại', manager: 'Quản lý', staff: 'Nhân viên', viewer: 'Chỉ xem' };
+  const LOCAL_ROLE_KEY = 'huesa.local.role';
+  let me = null;
+  const auth = {
+    mode: SERVER ? 'server' : 'local',
+    ROLES,
+    me: () => me,
+    can(what) {
+      const r = me && me.profile && me.profile.active !== false ? me.profile.role : null;
+      if (what === 'edit' || what === 'audit') return r === 'owner' || r === 'manager';
+      if (what === 'users') return r === 'owner';
+      return !!r;
+    },
+    async load() {
+      if (!SERVER) {
+        // Trên máy này: người dùng là chủ trại; có thể "xem như" vai trò khác để thử giao diện.
+        const role = ls.get(LOCAL_ROLE_KEY, 'owner');
+        me = { user: { id: 'local', email: '' }, profile: { id: 'local', full_name: 'Trên máy này', role: ROLES[role] ? role : 'owner', active: true } };
+        return me;
+      }
+      const { data, error } = await sb.auth.getSession();
+      if (error) { me = null; return null; }
+      const user = data.session && data.session.user;
+      if (!user) { me = null; ls.del('huesa.me'); return null; }
+      try {
+        const r = await sb.from('profiles').select('id,full_name,role,active').eq('id', user.id).maybeSingle(); fail(r.error);
+        me = { user: { id: user.id, email: user.email }, profile: r.data || { id: user.id, full_name: '', role: 'viewer', active: true } };
+        ls.set('huesa.me', me);
+      } catch (e) {
+        // Offline: dùng hồ sơ đăng nhập lần trước (chỉ để hiển thị; máy chủ vẫn kiểm quyền khi ghi).
+        const last = ls.get('huesa.me', null);
+        me = last && last.user && last.user.id === user.id ? last : { user: { id: user.id, email: user.email }, profile: { id: user.id, full_name: '', role: 'viewer', active: true } };
+      }
+      return me;
+    },
+    async signIn(email, password) {
+      if (!SERVER) return auth.load();
+      const { error } = await sb.auth.signInWithPassword({ email, password }); fail(error);
+      await auth.load(); await getModel(true);
+      return me;
+    },
+    async signOut() {
+      if (!SERVER) return;
+      try { await sb.auth.signOut(); } catch (e) { /* offline: vẫn xoá phiên trên máy */ }
+      me = null; ls.del('huesa.me'); await kv.del('rows'); rowsP = null; model = null;
+    },
+    async changePassword(password) {
+      if (!SERVER) throw new Error('Chưa nối máy chủ nên chưa có mật khẩu.');
+      fail((await sb.auth.updateUser({ password })).error);
+    },
+    setLocalRole(role) { if (!SERVER && ROLES[role]) { ls.set(LOCAL_ROLE_KEY, role); if (me) me.profile.role = role; } }
+  };
+
+  /* ---------- Người dùng, nhật ký (chủ trại / quản lý) ---------- */
+  const EXAMPLE_USERS = [
+    { id: 'local', full_name: 'Bạn (trên máy này)', role: 'owner', active: true },
+    { id: 'vd-2', full_name: 'Quản lý A (VÍ DỤ)', role: 'manager', active: true, example: true },
+    { id: 'vd-3', full_name: 'Nhân viên B (VÍ DỤ)', role: 'staff', active: true, example: true },
+    { id: 'vd-4', full_name: 'Người xem C (VÍ DỤ)', role: 'viewer', active: false, example: true }
+  ];
+  const admin = {
+    async users() {
+      if (!SERVER) return EXAMPLE_USERS.map(u => Object.assign({}, u, u.id === 'local' ? { role: me ? me.profile.role : 'owner' } : {}));
+      const { data, error } = await sb.from('profiles').select('id,full_name,role,active,created_at').order('created_at'); fail(error);
+      return data;
+    },
+    async setUser(id, fields) {
+      if (!SERVER) throw new Error('Chưa nối máy chủ: danh sách này là ví dụ, chưa lưu được vai trò.');
+      const { data, error } = await sb.from('profiles').update(fields).eq('id', id).select('id'); fail(error);
+      if (!data || !data.length) throw new Error('Không lưu được. Chỉ chủ trại đổi được vai trò.');
+    },
+    async audit(limit) {
+      if (!SERVER) return kv.get('local_audit', []);
+      const { data, error } = await sb.from('audit_log').select('id,at,actor,table_name,op,row_key,old_row,new_row,changed').order('at', { ascending: false }).limit(limit || 200); fail(error);
+      const names = {};
+      try { (await admin.users()).forEach(u => { names[u.id] = u.full_name || ''; }); } catch (e) { /* quản lý vẫn xem được nhật ký */ }
+      return data.map(r => Object.assign(r, { actor_name: r.actor ? (names[r.actor] || r.actor.slice(0, 8)) : 'hệ thống' }));
+    }
+  };
+
+  /* ---------- Lưu thông số ---------- */
+  // recs: { param_key: {v, lo, hi, unit, text, status, src, note, updated} } (đã kiểm tra ở giao diện); old: giá trị trước khi sửa.
+  async function saveParams(id, recs, old) {
+    if (!SERVER) {
+      const o = (await overrides.get(id)) || { variety_id: id, params: {} };
+      Object.assign(o.params, recs); o.updated = new Date().toISOString();
+      await overrides.put(o);
+      const log = await kv.get('local_audit', []), at = new Date().toISOString();
+      for (const k of Object.keys(recs)) {
+        const b = (old || {})[k] || {}, a = recs[k];
+        const changed = ['v', 'lo', 'hi', 'unit', 'text', 'status', 'src', 'note'].filter(x => JSON.stringify(b[x] ?? null) !== JSON.stringify(a[x] ?? null) && !(x === 'src' && !(b.src || []).length && !(a.src || []).length));
+        log.unshift({ id: at + k, at, actor_name: 'Trên máy này', table_name: 'variety_params', op: 'UPDATE', row_key: { variety_id: id, param_key: k }, changed, old_row: b, new_row: a });
+      }
+      await kv.set('local_audit', log.slice(0, 300));
+      return;
+    }
+    const rows = Object.entries(recs).map(([k, p]) => ({
+      variety_id: id, param_key: k, lo: p.lo ?? null, hi: p.hi ?? null, v: p.v ?? null, min_v: p.min ?? null, max_v: p.max ?? null,
+      text_v: p.text || null, unit: p.unit || null, status: p.status, src: p.src || [], note: p.note || null, updated: p.updated
+    }));
+    const { error } = await sb.from('variety_params').upsert(rows, { onConflict: 'variety_id,param_key' }); fail(error);
+    await getModel(true);
+  }
+
+  window.DataSource = {
+    mode: auth.mode,
+    auth, admin, saveParams,
+    reload: () => getModel(true),
+    async getIndex() { const m = await getModel(); return JSON.parse(JSON.stringify(m.index)); },
+    getSchema: () => getJSON('schema.json'),
+    async getSettings() { return JSON.parse(JSON.stringify((await getModel()).settings)); },
+    async getSources() { return (await getModel()).sources; },
+    getCustomers: () => getJSON('customers.json').catch(() => ({ customers: [] })),
+    baseCrop,
+    // Hồ sơ đầy đủ. Trên máy này: gộp chỉnh sửa trên thiết bị (đánh dấu local_edit).
+    async getCrop(id) {
+      const c = await baseCrop(id);
+      if (SERVER) { c._edited = false; return c; }
+      const o = await overrides.get(id);
+      if (o && o.params) c.params = Object.assign({}, c.params, o.params);
+      c._edited = !!(o && o.params && Object.keys(o.params).length);
+      return c;
+    },
+    overrides,
+    async exportAll() {
+      const m = await getModel();
+      const crops = await Promise.all(m.index.crops.map(c => this.getCrop(c.variety_id)));
+      return { app: 'HUESA SMART FARM – Crop Library', version: '0.2.0', mode: auth.mode, exported_at: new Date().toISOString(), crops, overrides: SERVER ? [] : await overrides.all(), cart: cartMem };
+    },
+    // Nhận file đã xuất. Chỉ nhận Variety ID có trong thư viện. Trả về số hồ sơ đã nhập.
+    // Khi nối máy chủ: chỉ nhập giỏ hàng (thông số sửa trực tiếp để có nhật ký).
+    async importAll(obj) {
+      const m = await getModel(), ids = new Set(m.index.crops.map(c => c.variety_id));
+      if (!obj || (!Array.isArray(obj.overrides) && !Array.isArray(obj.crops) && !Array.isArray(obj.cart))) throw new Error('File không đúng định dạng xuất của app.');
+      let n = 0;
+      if (Array.isArray(obj.cart)) {
+        const keep = obj.cart.filter(l => l && typeof l === 'object' && ids.has(l.variety));
+        const have = new Set(cartMem.map(l => (l.order || '') + '|' + (l.variety || '') + '|' + (l.created || '')));
+        const add = keep.filter(l => !have.has((l.order || '') + '|' + (l.variety || '') + '|' + (l.created || '')));
+        if (add.length) await cartSave(cartMem.concat(add));
+        this._cartImported = add.length;
+      }
+      if (SERVER) return 0;
+      if (Array.isArray(obj.overrides) && obj.overrides.length) {
+        for (const o of obj.overrides) if (o && ids.has(o.variety_id) && o.params && typeof o.params === 'object') { await overrides.put({ variety_id: o.variety_id, params: o.params, updated: o.updated || '' }); n++; }
+      } else {
+        for (const c of obj.crops || []) {
+          if (!c || !ids.has(c.variety_id) || !c.params) continue;
+          const base = await baseCrop(c.variety_id), diff = {};
+          for (const [k, v] of Object.entries(c.params)) if (JSON.stringify(base.params[k]) !== JSON.stringify(v)) diff[k] = v;
+          if (Object.keys(diff).length) { await overrides.put({ variety_id: c.variety_id, params: diff, updated: new Date().toISOString() }); n++; }
+        }
+      }
+      return n;
+    },
+    favorites: {
+      all: () => ls.get('huesa.fav.v1', []),
+      has(id) { return this.all().includes(id); },
+      toggle(id) { const a = this.all(); const i = a.indexOf(id); i < 0 ? a.push(id) : a.splice(i, 1); ls.set('huesa.fav.v1', a); return i < 0; }
+    },
+    cart: { load: cartLoad, all: () => cartMem.slice(), save: cartSave },
+    prefs: { get: (k, d) => ls.get('huesa.pref.' + k, d), set: (k, v) => ls.set('huesa.pref.' + k, v) }
+  };
+})();

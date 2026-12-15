@@ -13,6 +13,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   const url = new URL(req.url);
+  // Thư mục huesa/ là app HUESA SMART FARM riêng, có service worker riêng: không xử lý ở đây.
+  if (url.pathname.includes('/huesa/')) return;
   // Trang: trả bản đã lưu ngay (mở được khi offline), cập nhật ngầm.
   if (req.mode === 'navigate') {
     e.respondWith(caches.match('./index.html').then(hit => {

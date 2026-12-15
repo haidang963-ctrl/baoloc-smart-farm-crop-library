@@ -1,5 +1,5 @@
 /* Service worker – BAO LOC SMART FARM Crop Library. File này được sinh bởi tools/build_sw.py, không sửa tay. */
-const VERSION = '0.1.0-88db33807b';
+const VERSION = '0.1.0-88db33807b-h1';
 const CACHE = 'crop-library-' + VERSION;
 const PRECACHE = [
  "./",
@@ -62,6 +62,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   const url = new URL(req.url);
+  // Thư mục huesa/ là app HUESA SMART FARM riêng, có service worker riêng: không xử lý ở đây.
+  if (url.pathname.includes('/huesa/')) return;
   // Trang: trả bản đã lưu ngay (mở được khi offline), cập nhật ngầm.
   if (req.mode === 'navigate') {
     e.respondWith(caches.match('./index.html').then(hit => {
