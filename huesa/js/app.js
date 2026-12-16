@@ -7,7 +7,7 @@
     ['tong-quan', 'Tổng quan', 'info'], ['ky-thuat', 'Kỹ thuật', 'leaf'], ['quy-trinh', 'Quy trình', 'layers'],
     ['chi-phi', 'Chi phí', 'calc'], ['gio-hang', 'Giỏ hàng', 'cart'], ['san-luong', 'Sản lượng', 'bars']
   ];
-  const APP_VERSION = '0.3.2';
+  const APP_VERSION = '0.3.3';
   const A = D.auth;
   const st = { idx: null, schema: null, S: null, src: null, cust: null, crop: null, tab: 'tong-quan', lib: { q: '', group: '', cond: '', month: '', dur: '', fav: false } };
 

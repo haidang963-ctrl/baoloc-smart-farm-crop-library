@@ -63,7 +63,7 @@
     { id: 'cu', name: 'Rau ăn củ, quả', short: 'Rau củ, quả', icon: 'root' },
     { id: 'bong', name: 'Rau ăn bông', short: 'Rau ăn bông', icon: 'flower' },
     { id: 'trai', name: 'Cây ăn trái', short: 'Cây ăn trái', icon: 'fruit' }];
-  const CAT_OF_GROUP = { 'Cây ăn trái': 'trai', 'Cây lâu năm': 'trai', 'Củ gia vị': 'cu', 'Rau ăn củ': 'cu', 'Rau quả': 'cu', 'Rau ăn quả': 'cu', 'Rau ăn củ, quả': 'cu', 'Rau ăn bông': 'bong' };
+  const CAT_OF_GROUP = { 'Cây ăn trái': 'trai', 'Cây lâu năm': 'trai', 'Củ gia vị': 'cu', 'Rau ăn củ': 'cu', 'Rau quả': 'cu', 'Rau ăn quả': 'cu', 'Rau ăn củ, quả': 'cu', 'Rau ăn bông': 'bong', 'Rau họ đậu': 'cu', 'Củ': 'cu', 'Rau ăn thân củ': 'cu', 'Rau gia vị/củ': 'cu', 'Rau thân/củ': 'cu' };
   function catOf(crop) { const id = CAT_OF_GROUP[crop.group] || 'la'; return CATS.find(c => c.id === id); }
   function placeholder(crop) {
     const ini = (crop.name_vi || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
