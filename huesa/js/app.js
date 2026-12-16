@@ -366,10 +366,10 @@
   function showcase(crop) {
     const k = U.catOf(crop), s = Products.spec(crop, k.id), P = Products.PACK_PHOTO;
     const fig = (src, alt, tag, cap) => '<figure><img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'"><figcaption><b>' + esc(tag) + '</b>' + esc(cap) + '</figcaption></figure>';
-    const imgs = crop.images || [];
+    const all = crop.images || [], imgs = all.filter(im => im.kind !== 'pack'), packs = all.filter(im => im.kind === 'pack');
     const pics = (imgs.length ? imgs.map(im => fig(im.src, im.alt || crop.name_vi, 'Ảnh rau', im.credit || (im.author ? 'Ảnh: ' + im.author : crop.name_vi))).join('')
       : '<figure class="noimg"><span class="ph-i">' + U.icon(k.icon) + '</span><figcaption><b>Ảnh rau</b>Chưa có ảnh ' + esc(crop.name_vi) + ', trại bổ sung sau</figcaption></figure>') +
-      fig(P.src, P.alt, 'Đóng gói', P.credit);
+      (packs.length ? packs.map(im => fig(im.src, im.alt || crop.name_vi, 'Đóng gói', im.credit || '')).join('') : fig(P.src, P.alt, 'Đóng gói', P.credit));
     st.showId = crop.variety_id;
     return '<div class="pshow"><div class="pshow-h"><h3>' + esc(crop.name_vi) + '</h3><span class="tg">' + esc(k.name) + '</span></div><div class="pgal" tabindex="0" aria-label="Ảnh sản phẩm, vuốt ngang">' + pics + '</div>' +
       '<ul class="rows pspec"><li><span class="k">Quy cách</span><span class="v t">' + esc(s.unit) + '</span></li><li><span class="k">Bao bì</span><span class="v t">' + esc(s.pack) + '</span></li><li><span class="k">Đóng thùng giao</span><span class="v t">' + esc(s.box) + '</span></li></ul>' +
