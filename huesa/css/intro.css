@@ -252,3 +252,9 @@ a.sbox{text-decoration:none;color:var(--mute)}
 .tour-opt label:has(input:checked){border-color:var(--g);background:light-dark(#e8f5e9,#173320)}
 .tour-sum{margin:0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14.5px}
 .tour-sum b{color:var(--g3)}
+
+/* Ảnh đóng gói: hiện trọn ảnh, không cắt (góp ý 16/12) */
+.pgal figure.pk img,.gallery figure.pk img{object-fit:contain;object-position:50% 50%;background:#f6f9f3}
+.pspec li{grid-template-columns:max-content minmax(0,1fr)}
+.pspec .k{white-space:nowrap}
+.pspec .v.t{max-width:none}

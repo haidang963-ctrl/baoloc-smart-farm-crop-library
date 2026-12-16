@@ -77,7 +77,7 @@
   }
   function Hero(crop, schema) {
     const imgs = crop.images || [];
-    const figs = imgs.length ? imgs.map((im, i) => '<figure><img src="' + esc(im.src) + '" alt="' + esc(im.alt || crop.name_vi) + '" width="' + (im.w || 800) + '" height="' + (im.h || 1000) + '"' + (im.focus ? ' style="object-position:' + esc(im.focus) + '"' : '') + ' onerror="this.style.visibility=\'hidden\'"' +
+    const figs = imgs.length ? imgs.map((im, i) => '<figure' + (im.kind === 'pack' ? ' class="pk"' : '') + '><img src="' + esc(im.src) + '" alt="' + esc(im.alt || crop.name_vi) + '" width="' + (im.w || 800) + '" height="' + (im.h || 1000) + '"' + (im.focus ? ' style="object-position:' + esc(im.focus) + '"' : '') + ' onerror="this.style.visibility=\'hidden\'"' +
       (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' decoding="async">' + (im.credit || im.author ? '<figcaption>' + esc(im.credit || ('Ảnh: ' + im.author + (im.license ? ' · ' + im.license : '') + ' · ' + (im.source || ''))) + '</figcaption>' : '') + '</figure>').join('')
       : '<figure>' + placeholder(crop) + '</figure>';
     return '<section class="hero" aria-label="Hồ sơ ' + esc(crop.name_vi) + '">' +
