@@ -95,7 +95,14 @@
   "nutri.vit_k": "Vitamin K",
   "nutri.folate": "Folate",
   "light.need": "Nhu cầu ánh sáng",
-  "water.rain": "Lượng mưa năm phù hợp"
+  "water.rain": "Lượng mưa năm phù hợp",
+  "water.kc_ini": "Hệ số cây trồng Kc đầu vụ",
+  "water.kc_mid": "Hệ số cây trồng Kc giữa vụ",
+  "water.kc_end": "Hệ số cây trồng Kc cuối vụ",
+  "density.ref": "Mật độ, khoảng cách theo tài liệu",
+  "fert.option1": "Phân bón – phương án 1",
+  "fert.option2": "Phân bón – phương án 2",
+  "fert.recovery": "Phục hồi sau ngập úng"
  },
  "env_cards": [
   {
@@ -386,7 +393,10 @@
     "water.method",
     "water.adjust",
     "water.tolerance",
-    "water.rain"
+    "water.rain",
+    "water.kc_ini",
+    "water.kc_mid",
+    "water.kc_end"
    ],
    "icon": "drop"
   },
@@ -402,6 +412,15 @@
     "soil.ec"
    ],
    "icon": "soil"
+  },
+  {
+   "title": "Phân bón (tham khảo)",
+   "icon": "leaf",
+   "keys": [
+    "fert.option1",
+    "fert.option2",
+    "fert.recovery"
+   ]
   },
   {
    "title": "Gieo ươm, trồng",
@@ -428,7 +447,8 @@
     "spacing.rows_per_bed",
     "density.theory_m2",
     "density.theory_ha",
-    "density.actual"
+    "density.actual",
+    "density.ref"
    ],
    "icon": "c-space"
   },

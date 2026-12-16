@@ -1,5 +1,5 @@
 /* Service worker – HUESA SMART FARM Crop Library. File này được sinh bởi tools/build_sw.py, không sửa tay. */
-const VERSION = '0.3.3-eef310d602';
+const VERSION = '0.3.3-bd496ef6ac';
 const CACHE = 'huesa-app-' + VERSION;
 const PRECACHE = [
  "./",
@@ -46,8 +46,6 @@ const PRECACHE = [
  "images/BRA-CAB-001-t.webp",
  "images/BRA-CNG-001-1.webp",
  "images/BRA-CNG-001-t.webp",
- "images/BRA-CNG-002-1.webp",
- "images/BRA-CNG-002-t.webp",
  "images/BRA-GEM-001-1.webp",
  "images/BRA-GEM-001-t.webp",
  "images/BRA-GON-001-1.webp",
