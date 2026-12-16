@@ -98,6 +98,7 @@
     { id: 'lib', icon: 'h-lib', title: 'Thư viện cây trồng', sub: n => n + ' hồ sơ cây, tìm và lọc', href: '#thu-vien', tone: 'mint' },
     { id: 'tech', icon: 'c-grow', title: 'Kỹ thuật canh tác', sub: () => 'Ánh sáng, nước, đất, mật độ', href: '#chon-ky-thuat', tone: 'lime' },
     { id: 'proc', icon: 'c-cal', title: 'Quy trình sản xuất', sub: () => 'Gieo, chăm sóc, thu hoạch', href: '#chon-quy-trinh', tone: 'sun' },
+    { id: 'farm', icon: 'c-rows', title: 'Sổ trại', sub: () => 'Chăm sóc, sâu bệnh, thu hoạch, ảnh', href: '#so-trai', tone: 'lime' },
     { id: 'map', icon: 'c-map', title: 'Bản đồ nông trại', sub: () => 'Khu rau 25 × 200 m (sơ đồ mẫu)', href: '#van-hanh', tone: 'sky' },
     { id: 'shop', icon: 'h-shop', title: 'Sản phẩm và đặt hàng', sub: () => 'Giỏ hàng, ngày giao dự kiến', href: '', tone: 'tomato' },
     { id: 'trace', icon: 'h-qr', title: 'Truy xuất nguồn gốc', sub: () => 'Mã QR cho từng lô rau', href: '#truy-xuat', tone: 'plum', soon: 1 },

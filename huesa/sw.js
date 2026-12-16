@@ -1,5 +1,5 @@
 /* Service worker – HUESA SMART FARM Crop Library. File này được sinh bởi tools/build_sw.py, không sửa tay. */
-const VERSION = '0.3.3-e9a4209224';
+const VERSION = '0.3.3-a1434e0f5a';
 const CACHE = 'huesa-app-' + VERSION;
 const PRECACHE = [
  "./",

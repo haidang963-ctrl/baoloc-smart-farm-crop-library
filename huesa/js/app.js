@@ -9,7 +9,7 @@
   ];
   const APP_VERSION = '0.3.3';
   const A = D.auth;
-  const st = { idx: null, schema: null, S: null, src: null, cust: null, crop: null, tab: 'tong-quan', lib: { q: '', group: '', cond: '', month: '', dur: '', fav: false } };
+  const st = { idx: null, schema: null, S: null, src: null, cust: null, crop: null, tab: 'tong-quan', lib: { q: '', group: '', cond: '', month: '', dur: '', data: '', fav: false } };
 
   // Nút trên đầu trang theo từng màn hình: quay lại, tìm, yêu thích (trang bìa đã có ô tìm nên ẩn nút tìm).
   function hdr(o) {
@@ -45,6 +45,10 @@
       if (f.dur === 'l' && !(c.das && c.das > 120)) return false;
       if (f.dur === 'n' && c.das) return false;
       if (f.fav && !favs.includes(c.variety_id)) return false;
+      const cp = c.completeness || 0;
+      if (f.data === 'du' && cp < 0.7) return false;
+      if (f.data === 'mot' && (cp < 0.3 || cp >= 0.7)) return false;
+      if (f.data === 'it' && cp >= 0.3) return false;
       return true;
     });
   }
@@ -98,6 +102,7 @@
       chipSel('cond', uniq('condition').map(g => [g, g]), f.cond, 'Mọi điều kiện') +
       chipSel('month', Array.from({ length: 12 }, (_, i) => [i, 'Gieo được tháng ' + (i + 1)]), f.month, 'Mọi mùa vụ') +
       chipSel('dur', [['s', '≤ 45 ngày'], ['m', '46–120 ngày'], ['l', '> 120 ngày'], ['n', 'Chưa có thời gian']], f.dur, 'Mọi thời gian sinh trưởng') +
+      chipSel('data', [['du', 'Đủ dữ liệu (≥ 70% thông số)'], ['mot', 'Một phần (30–69%)'], ['it', 'Ít dữ liệu (< 30%)']], f.data, 'Mọi mức dữ liệu') +
       '</div></div><p class="small pad" id="cnt"></p><div class="list" id="list"></div>' +
       adminLinks() +
       '<p class="small pad" style="margin-top:10px">Thanh xanh trên mỗi thẻ là tỷ lệ thông số đã có dữ liệu. Bảng đối chiếu mã: BOK-001 = BRA-PAK-001, COR-001 = COR-SAT-001, TOM-001 = SOL-LYC-001.</p>';
@@ -477,6 +482,57 @@
     $('#doPrint').addEventListener('click', () => { try { window.print(); } catch (e) { } setTimeout(() => toast('Nếu hộp thoại in không mở (trong khung xem của Claude), hãy dùng file PDF đã xuất sẵn hoặc mở app trên trình duyệt.'), 400); });
   }
 
+  /* ---------- Sprint 1: thông tin chung, thêm hồ sơ cây ---------- */
+  const INFO_LABEL = { name_vi: 'Tên tiếng Việt', name_en: 'Tên tiếng Anh', name_sci: 'Tên khoa học', family: 'Họ thực vật', group_name: 'Nhóm cây',
+    variety_name: 'Tên giống', condition: 'Điều kiện trồng', commercial_value: 'Giá trị thương mại', notes: 'Ghi chú' };
+  function groupOptions(cur) {
+    const g = [...new Set(st.idx.crops.map(c => c.group).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+    if (cur && !g.includes(cur)) g.unshift(cur);
+    return '<option value="">Chọn nhóm…</option>' + g.map(x => '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+  }
+  function infoFields(v) {
+    const inp = (k, req) => '<label>' + INFO_LABEL[k] + (req ? ' *' : '') + '<input name="' + k + '" value="' + esc(v[k] || '') + '"' + (req ? ' required' : '') + ' maxlength="200"></label>';
+    return inp('name_vi', 1) + '<div class="two">' + inp('name_en') + inp('name_sci') + '</div>' +
+      '<div class="two">' + inp('family') + '<label>Nhóm cây *<select name="group_name" required>' + groupOptions(v.group_name) + '</select></label></div>' +
+      '<div class="two">' + inp('variety_name') + inp('condition') + '</div>' + inp('commercial_value') +
+      '<label>Ghi chú<textarea name="notes" rows="3" maxlength="2000">' + esc(v.notes || '') + '</textarea></label>';
+  }
+  function infoForm(c) {
+    const v = { name_vi: c.name_vi, name_en: c.name_en, name_sci: c.name_sci, family: c.family, group_name: c.group, variety_name: c.variety_name,
+      condition: c.condition, commercial_value: c.commercial_value, notes: c.notes };
+    return '<form id="iForm" class="form adm-info"><h2>Thông tin chung</h2>' + infoFields(v) +
+      '<div class="btns"><button class="btn" type="submit">Lưu thông tin chung</button></div></form>';
+  }
+  function readInfo(form) { const o = {}; D.INFO_F.forEach(k => { const el = form.querySelector('[name=' + k + ']'); if (el) o[k] = el.value; }); return o; }
+  function bindInfoForm(id, after) {
+    const f = $('#iForm'); if (!f) return;
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      try { const n = await D.saveInfo(id, readInfo(f)); toast(n ? 'Đã lưu ' + n + ' mục thông tin chung' + (D.mode === 'server' ? ' lên máy chủ.' : ' trên thiết bị.') : 'Không có thay đổi.'); if (n) await after(); else btn.disabled = false; }
+      catch (err) { btn.disabled = false; toast('Chưa lưu: ' + err.message); }
+    });
+  }
+  function renderAddCrop() {
+    tabbar.hidden = true; hdr({ back: 1, search: 1 }); st.crop = null; setBrand('Thêm hồ sơ cây');
+    if (!A.can('edit')) return denied('Thêm hồ sơ cây');
+    view.innerHTML = '<div class="lib-h"><h1>Thêm hồ sơ cây mới</h1><p class="small" style="margin:-4px 4px 8px">Mọi thông số kỹ thuật để trạng thái "Chưa có dữ liệu". Nhập số liệu sau ở Quản trị dữ liệu, kèm nguồn.' +
+      (D.mode === 'server' ? '' : ' Chưa nối máy chủ: hồ sơ lưu trên thiết bị này; nhớ Xuất JSON để giữ bản sao.') + '</p></div>' +
+      '<form id="nForm" class="form"><label>Mã cây * <small>(3 chữ, gạch nối, 3 chữ; ví dụ BRA-JUN. Mã đã có thì thêm giống mới của cây đó)</small><input name="crop_id" required maxlength="7" autocapitalize="characters" pattern="[A-Za-z]{3}-[A-Za-z]{3}"></label>' +
+      infoFields({}) + '<div class="btns"><button class="btn" type="submit">Thêm hồ sơ</button><a class="btn ghost" href="#quan-tri">Hủy</a></div></form>';
+    const f = $('#nForm');
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      try {
+        const info = readInfo(f); info.crop_id = f.querySelector('[name=crop_id]').value;
+        const id = await D.addCrop(info);
+        st.idx = await D.getIndex(); D.prefs.set('adminCrop', id);
+        toast('Đã thêm hồ sơ ' + id + '.'); location.hash = 'c-' + id + '-tong-quan';
+      } catch (err) { btn.disabled = false; toast('Chưa thêm: ' + err.message); }
+    });
+  }
+
   /* ---------- Quản trị: sửa thông số, lưu IndexedDB, xuất/nhập JSON ---------- */
   async function renderAdmin() {
     tabbar.hidden = true; hdr({ back: 1, search: 1 }); st.crop = null;
@@ -488,7 +544,9 @@
     const stOpt = cur => Object.entries(st.schema.statuses).map(([k, v]) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(v.label) + '</option>').join('');
     const nv = x => x == null ? '' : esc(x);
     view.innerHTML = '<div class="lib-h"><h1>Quản trị dữ liệu</h1><p class="small" style="margin:-4px 4px 8px">' + (SV ? 'Thay đổi lưu lên máy chủ, mọi người cùng thấy, và được ghi vào Nhật ký thay đổi (ai sửa, lúc nào, cột nào).' : 'Chưa nối máy chủ: thay đổi lưu trên thiết bị này (IndexedDB) và ghi vào Nhật ký thay đổi trên máy. Nhớ Xuất JSON để giữ bản sao.') + '</p></div>' +
-      '<div class="form"><label>Chọn cây<select id="aCrop">' + st.idx.crops.map(x => '<option value="' + esc(x.variety_id) + '"' + (x.variety_id === id ? ' selected' : '') + '>' + esc(x.name_vi + ' (' + x.variety_id + ')') + '</option>').join('') + '</select></label></div>' +
+      '<div class="form"><label>Chọn cây<select id="aCrop">' + st.idx.crops.map(x => '<option value="' + esc(x.variety_id) + '"' + (x.variety_id === id ? ' selected' : '') + '>' + esc(x.name_vi + ' (' + x.variety_id + ')') + '</option>').join('') + '</select></label>' +
+      '<div class="btns"><a class="btn ghost" href="#them-cay">+ Thêm hồ sơ cây mới</a>' + (c.local_new && !SV ? '<button class="btn ghost" type="button" id="aDel">Xóa hồ sơ thêm trên máy này</button>' : '') + '</div></div>' +
+      infoForm(c) +
       '<form id="aForm">' + keys.map(k => {
         const p = c.params[k] || { status: 'chua_co' }, edited = !!ovr.params[k];
         return '<fieldset class="adm' + (edited ? ' ed' : '') + '" data-k="' + esc(k) + '"><legend>' + esc(U.label(k)) + (edited ? ' · đã sửa' : '') + '</legend>' +
@@ -500,6 +558,12 @@
       '<section class="sec"><div class="sec-h">' + U.icon('copy') + '<h2>Xuất / nhập JSON</h2></div><div class="btns"><button class="btn" id="aExp">Xuất dữ liệu JSON</button><label class="btn ghost" for="aImp">Nhập lại file JSON</label><input type="file" id="aImp" accept="application/json,.json" hidden></div>' +
       '<p class="small pad">' + (SV ? 'File xuất gồm toàn bộ ' + st.idx.count + ' hồ sơ và giỏ hàng trên máy này. Khi đã nối máy chủ, nhập file chỉ thêm giỏ hàng; thông số sửa trực tiếp ở trên để có nhật ký.' : 'File xuất gồm toàn bộ ' + st.idx.count + ' hồ sơ (đã gộp chỉnh sửa), danh sách chỉnh sửa và giỏ hàng. Nhập lại trên máy khác để mang theo các chỉnh sửa.') + '</p></section>';
     $('#aCrop').addEventListener('change', e => { D.prefs.set('adminCrop', e.target.value); renderAdmin(); });
+    bindInfoForm(id, async () => { st.idx = await D.getIndex(); renderAdmin(); });
+    const del = $('#aDel'); if (del) del.addEventListener('click', async ev => {
+      const b = ev.currentTarget; if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Chạm lần nữa để xóa ' + c.name_vi; return; }
+      try { await D.removeLocalCrop(id); } catch (err) { toast(err.message); return; }
+      st.idx = await D.getIndex(); D.prefs.set('adminCrop', st.idx.crops[0].variety_id); toast('Đã xóa hồ sơ ' + id + '.'); renderAdmin();
+    });
     const num = x => { x = String(x).trim().replace(/\s/g, ''); if (!x) return undefined; x = x.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); const n = Number(x); return isFinite(n) ? n : undefined; };
     $('#aForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -523,7 +587,7 @@
       const btn = e.submitter || $('#aForm [type=submit]'); if (btn) btn.disabled = true;
       try { await D.saveParams(id, out, old); }
       catch (err) { if (btn) btn.disabled = false; toast('Chưa lưu: ' + err.message); return; }
-      if (SV) st.idx = await D.getIndex();
+      st.idx = await D.getIndex();
       toast('Đã lưu ' + changed + ' thông số' + (SV ? ' lên máy chủ.' : ' trên thiết bị.')); renderAdmin();
     });
     if (!SV) $('#aReset').addEventListener('click', async ev => {
@@ -540,7 +604,7 @@
     });
     $('#aImp').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { const n = await D.importAll(JSON.parse(await f.text())); const k = D._cartImported || 0; D._cartImported = 0; toast((n ? 'Đã nhập chỉnh sửa cho ' + n + ' hồ sơ.' : 'Không có thông số nào khác dữ liệu gốc.') + (k ? ' Thêm ' + k + ' dòng giỏ hàng.' : '')); renderAdmin(); }
+      try { const n = await D.importAll(JSON.parse(await f.text())); const k = D._cartImported || 0; D._cartImported = 0; const fk = D._farmImported || 0; D._farmImported = 0; toast((n ? 'Đã nhập chỉnh sửa cho ' + n + ' hồ sơ.' : 'Không có thông số nào khác dữ liệu gốc.') + (k ? ' Thêm ' + k + ' dòng giỏ hàng.' : '') + (fk ? ' Sổ trại: ' + fk + ' bản ghi.' : '')); renderAdmin(); }
       catch (err) { toast('Không nhập được: ' + err.message); }
     });
   }
@@ -613,14 +677,14 @@
     pageTop(); if (!A.can('audit')) return denied('Nhật ký thay đổi');
     view.innerHTML = '<p class="loading">Đang tải…</p>';
     let rows; try { rows = await D.admin.audit(200); } catch (e) { view.innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; return; }
-    const SV = D.mode === 'server', opT = { INSERT: 'Thêm', UPDATE: 'Sửa', DELETE: 'Xóa' };
+    const SV = D.mode === 'server', opT = { INSERT: 'Thêm', UPDATE: 'Sửa', DELETE: 'Xóa', IMPORT: 'Nhập' };
     const nameOf = vid => { const c = st.idx.crops.find(x => x.variety_id === vid); return c ? c.name_vi : vid; };
-    const what = r => { const k = r.row_key || {}; return k.variety_id ? esc(nameOf(k.variety_id)) + (k.param_key ? ' · ' + esc(U.label(k.param_key)) : '') : esc(Object.values(k).join(' · ')); };
+    const what = r => { const k = r.row_key || {}; if (r.table_name === 'farm_logs') { const x = r.new_row && r.new_row.kind ? r.new_row : r.old_row || {}; return 'Sổ trại · ' + esc(r.op === 'IMPORT' ? 'nhập file' : (D.farm.KIND[x.kind] || '') + (x.variety_id ? ' · ' + nameOf(x.variety_id) : '') + (x.date ? ' · ' + fdate(x.date) : '')); } return k.variety_id ? esc(nameOf(k.variety_id)) + (k.param_key ? ' · ' + esc(U.label(k.param_key)) : '') : esc(Object.values(k).join(' · ')); };
     const val = p => { if (!p) return ''; const s = C.show(Object.assign({}, p, p.min_v != null ? { min: p.min_v } : {}, p.max_v != null ? { max: p.max_v } : {}, p.text_v ? { text: p.text_v } : {})); return s ? s.main + (s.unit ? ' ' + s.unit : '') : 'Chưa có'; };
     view.innerHTML = '<div class="lib-h"><h1>Nhật ký thay đổi</h1><p class="small" style="margin:-4px 4px 8px">' +
       (SV ? '200 thay đổi gần nhất trên máy chủ. Không ai sửa hay xóa được nhật ký này.' : 'Các lần sửa thông số trên máy này. Khi nối máy chủ, nhật ký ghi trên máy chủ và ghi tên người sửa.') + '</p></div>' +
       (rows.length ? '<div class="list">' + rows.map(r => '<div class="item audit"><div><h3>' + what(r) + '</h3><p class="small">' + esc(opT[r.op] || r.op) + ' · ' + esc(new Date(r.at).toLocaleString('vi-VN')) + ' · ' + esc(r.actor_name || '') + '</p>' +
-        (r.old_row || r.new_row ? '<p class="small">' + (r.old_row ? esc(val(r.old_row)) + ' → ' : '') + esc(val(r.new_row)) + '</p>' : '') +
+        (r.table_name !== 'farm_logs' && (r.old_row || r.new_row) ? '<p class="small">' + (r.old_row ? esc(val(r.old_row)) + ' → ' : '') + esc(val(r.new_row)) + '</p>' : '') +
         ((r.changed || []).length ? '<p class="small">Cột đổi: ' + esc(r.changed.join(', ')) + '</p>' : '') + '</div></div>').join('') + '</div>'
         : '<p class="empty">Chưa có thay đổi nào.</p>');
   }
@@ -938,6 +1002,110 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- Sổ trại (sprint 1, module 3) ---------- */
+  const FKC = { care: 'c-grow', pest: 'c-shield', harvest: 'c-box', photo: 'c-cal' };
+  const fdate = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
+  const cropName = id => { const c = st.idx.crops.find(x => x.variety_id === id); return c ? c.name_vi : id || ''; };
+  const cropOpts = cur => '<option value="">Chọn cây…</option>' + st.idx.crops.slice().sort((a, b) => a.name_vi.localeCompare(b.name_vi, 'vi'))
+    .map(c => '<option value="' + esc(c.variety_id) + '"' + (c.variety_id === cur ? ' selected' : '') + '>' + esc(c.name_vi + ' · ' + c.variety_id) + '</option>').join('');
+  const selOpts = (obj, cur, blank) => (blank ? '<option value="">' + esc(blank) + '</option>' : '') + Object.entries(obj).map(([k, v]) => '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+  function farmSummary(r) {
+    const F = D.farm, n = x => C.fmtN(x, x % 1 ? 1 : 0);
+    if (r.kind === 'care') return [r.action, r.material, r.amount].filter(Boolean).join(' · ');
+    if (r.kind === 'pest') return [r.pest, 'mức ' + (F.SEV[r.severity] || '').toLowerCase(), r.area_pct != null ? n(r.area_pct) + '% cây bị hại' : '', F.PST[r.status]].filter(Boolean).join(' · ') + (r.treatment ? '. Biện pháp đã làm: ' + r.treatment : '');
+    if (r.kind === 'harvest') return n(r.kg) + ' kg' + (r.grade ? ' · ' + F.GRADE[r.grade] : '') + (r.loss_kg ? ' · hao hụt ' + n(r.loss_kg) + ' kg' + (r.loss_reason ? ' (' + r.loss_reason + ')' : '') : '');
+    return r.photos.length + ' ảnh';
+  }
+  async function renderFarm(vid) {
+    pageTop(); setBrand('Sổ trại'); document.title = 'Sổ trại – HUESA SMART FARM';
+    const F = st.farmF = st.farmF || { kind: '', vid: '', zone: '', from: '', to: '', q: '', hide: false, photo: false };
+    if (vid !== undefined) F.vid = vid;
+    const FM = D.farm, canW = A.can('farm'), canDel = A.can('edit');
+    const all = (await FM.list()).sort((a, b) => b.date.localeCompare(a.date) || String(b.updated_at).localeCompare(String(a.updated_at)));
+    const q = norm(F.q).trim(), z = norm(F.zone).trim();
+    const rows = all.filter(r => (!F.kind || r.kind === F.kind) && (!F.vid || r.variety_id === F.vid) && (!z || norm(r.zone).includes(z)) &&
+      (!F.from || r.date >= F.from) && (!F.to || r.date <= F.to) && (!F.hide || !r.is_sample) && (!F.photo || r.photos.length) &&
+      (!q || norm([cropName(r.variety_id), r.variety_id, r.zone, r.note, farmSummary(r)].join(' ')).includes(q)));
+    const hv = rows.filter(r => r.kind === 'harvest'), kg = hv.reduce((a, r) => a + r.kg, 0), loss = hv.reduce((a, r) => a + (r.loss_kg || 0), 0);
+    const open = rows.filter(r => r.kind === 'pest' && r.status !== 'da_xu_ly').length;
+    const k2 = (v, l) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>';
+    const zones = [...new Set(all.map(r => r.zone).filter(Boolean))].sort();
+    const byCrop = {}; hv.forEach(r => { const b = byCrop[r.variety_id] = byCrop[r.variety_id] || { n: 0, kg: 0, loss: 0 }; b.n++; b.kg += r.kg; b.loss += r.loss_kg || 0; });
+    const pct = (l, k) => k + l > 0 ? C.fmtN(l / (k + l) * 100, 1) + '%' : '–';
+    const item = r => '<li class="fitem" id="f-' + esc(r.id) + '"><div class="fh"><span class="od">' + fdate(r.date) + '</span><b class="badge fk-' + r.kind + '">' + esc(FM.KIND[r.kind]) + '</b>' +
+      (r.is_sample ? '<span class="gd">DỮ LIỆU THỬ</span>' : '') + '</div>' +
+      '<h3>' + esc(r.variety_id ? cropName(r.variety_id) + ' · ' + r.variety_id : 'Không gắn cây') + '</h3>' +
+      (r.zone ? '<p class="small">Khu vực: ' + esc(r.zone) + '</p>' : '') + '<p>' + esc(farmSummary(r)) + '</p>' + (r.note ? '<p class="small">' + esc(r.note) + '</p>' : '') +
+      (r.photos.length ? '<div class="fph">' + r.photos.map(x => '<button type="button" class="fthumb" data-pid="' + esc(x) + '" data-cap="' + esc(fdate(r.date) + ' · ' + (r.variety_id ? cropName(r.variety_id) : '') + (r.zone ? ' · ' + r.zone : '')) + '"><img alt="Ảnh ' + esc(cropName(r.variety_id) || r.zone || '') + '"></button>').join('') + '</div>' : '') +
+      (canW ? '<div class="btns"><a class="btn sm ghost" href="#so-trai-sua-' + esc(r.id) + '">Sửa</a>' + (canDel ? '<button class="btn sm ghost" type="button" data-fdel="' + esc(r.id) + '">Xóa</button>' : '') + '</div>' : '') + '</li>';
+    view.innerHTML = '<div class="pg-h">' + U.icon('c-rows') + '<h1>Sổ trại</h1></div>' +
+      '<p class="note">Ghi chăm sóc, sâu bệnh, thu hoạch và ảnh theo cây, khu vực, ngày. Dữ liệu lưu trên thiết bị này' + (D.mode === 'server' ? ' (chưa gửi lên máy chủ)' : '') + '; nhớ xuất file sao lưu trong Quản trị. App không gợi ý thuốc hay liều lượng.</p>' +
+      (canW ? '<div class="btns pad"><a class="btn sm" href="#so-trai-moi-care">+ Chăm sóc</a><a class="btn sm" href="#so-trai-moi-pest">+ Sâu bệnh</a><a class="btn sm" href="#so-trai-moi-harvest">+ Thu hoạch</a><a class="btn sm" href="#so-trai-moi-photo">+ Ảnh</a></div>' : '') +
+      '<form id="fF" class="form ffilter" autocomplete="off"><div class="two"><label>Loại<select name="kind">' + selOpts(FM.KIND, F.kind, 'Tất cả') + '</select></label>' +
+      '<label>Cây<select name="vid">' + cropOpts(F.vid).replace('Chọn cây…', 'Tất cả cây') + '</select></label></div>' +
+      '<div class="two"><label>Khu vực<input name="zone" list="fZones" value="' + esc(F.zone) + '"></label><label>Tìm<input name="q" type="search" value="' + esc(F.q) + '" placeholder="Sâu, ghi chú, việc…"></label></div>' +
+      '<div class="two"><label>Từ ngày<input type="date" name="from" value="' + esc(F.from) + '"></label><label>Đến ngày<input type="date" name="to" value="' + esc(F.to) + '"></label></div>' +
+      '<label class="chk"><input type="checkbox" name="hide"' + (F.hide ? ' checked' : '') + '> Ẩn dữ liệu thử</label> <label class="chk"><input type="checkbox" name="photo"' + (F.photo ? ' checked' : '') + '> Chỉ bản ghi có ảnh</label>' +
+      '<datalist id="fZones">' + zones.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist></form>' +
+      '<div class="kpis okpi">' + k2(rows.length + ' / ' + all.length, 'Bản ghi đang xem') + k2(String(open), 'Sâu bệnh chưa xử lý xong') + k2(C.fmtN(kg, 1) + ' kg', 'Thu hoạch (' + hv.length + ' lần)') + k2(pct(loss, kg), 'Tỉ lệ hao hụt') + '</div>' +
+      (hv.length ? sec('Thu hoạch theo cây', 'c-box', '<div class="tblw"><table class="tbl ftbl"><thead><tr><th>Cây</th><th>Lần</th><th>Sản lượng</th><th>Hao hụt</th></tr></thead><tbody>' +
+        Object.entries(byCrop).map(([id, b]) => '<tr><td>' + esc(cropName(id)) + '</td><td>' + b.n + '</td><td>' + C.fmtN(b.kg, 1) + ' kg</td><td>' + C.fmtN(b.loss, 1) + ' kg (' + pct(b.loss, b.kg) + ')</td></tr>').join('') + '</tbody></table></div>') : '') +
+      (rows.length ? '<ul class="flist">' + rows.map(item).join('') + '</ul>' : '<p class="empty">' + (all.length ? 'Không có bản ghi khớp bộ lọc.' : 'Chưa có bản ghi nào.') + '</p>');
+    const ff = $('#fF');
+    ff.addEventListener('change', () => { ['kind', 'vid', 'zone', 'q', 'from', 'to'].forEach(k => { F[k] = ff.querySelector('[name=' + k + ']').value; }); F.hide = ff.querySelector('[name=hide]').checked; F.photo = ff.querySelector('[name=photo]').checked; renderFarm(); });
+    ff.addEventListener('submit', e => { e.preventDefault(); ff.dispatchEvent(new window.Event('change')); });
+    view.querySelectorAll('.fthumb').forEach(async b => { const u = await FM.photo(b.dataset.pid); const im = b.querySelector('img'); if (u) im.src = u; else b.classList.add('miss');
+      b.addEventListener('click', () => { if (u) openSheet('Ảnh ' + b.dataset.cap, '<div class="pad"><img class="fbig" src="' + esc(u) + '" alt=""><p class="small">' + esc(b.dataset.cap) + '</p></div>'); }); });
+    view.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', async () => {
+      if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Chạm lần nữa để xóa'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = 'Xóa'; } }, 4000); return; }
+      try { await FM.remove(b.dataset.fdel); toast('Đã xóa bản ghi.'); renderFarm(); } catch (e) { toast('Chưa xóa: ' + e.message); }
+    }));
+    window.scrollTo(0, 0);
+  }
+  async function renderFarmForm(kind, id) {
+    pageTop(); const FM = D.farm;
+    if (!A.can('farm')) return denied('Ghi sổ trại');
+    const r = id ? await FM.get(id) : null;
+    if (id && !r) { view.innerHTML = '<p class="empty">Không còn bản ghi này. <a href="#so-trai">Về sổ trại</a></p>'; return; }
+    kind = r ? r.kind : kind; const v = r || { date: C.iso(C.today()), variety_id: (st.farmF && st.farmF.vid) || '', photos: [] };
+    setBrand('Sổ trại'); document.title = (r ? 'Sửa' : 'Ghi') + ' ' + FM.KIND[kind] + ' – HUESA SMART FARM';
+    const inp = (n, l, val, extra) => '<label>' + l + '<input name="' + n + '" value="' + esc(val == null ? '' : val) + '"' + (extra || '') + '></label>';
+    const zones = [...new Set((await FM.list()).map(x => x.zone).filter(Boolean))].sort();
+    let body = '<div class="two"><label>Ngày *<input type="date" name="date" required value="' + esc(v.date) + '"></label>' +
+      '<label>Cây' + (kind === 'photo' ? '' : ' *') + '<select name="variety_id">' + cropOpts(v.variety_id) + '</select></label></div>' +
+      inp('zone', 'Khu vực, luống' + (kind === 'photo' ? ' (cần nếu không chọn cây)' : ''), v.zone, ' list="fZones" maxlength="40" placeholder="Ví dụ: R1, luống 3"') + '<datalist id="fZones">' + zones.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>';
+    if (kind === 'care') body += '<div class="two"><label>Việc *<select name="action" required><option value="">Chọn…</option>' + FM.CARE_ACTS.map(a => '<option value="' + esc(a) + '"' + (a === v.action ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select></label>' +
+      inp('amount', 'Lượng (tự ghi, kèm đơn vị)', v.amount, ' maxlength="60"') + '</div>' + inp('material', 'Vật tư đã dùng (tự ghi)', v.material, ' maxlength="200"');
+    if (kind === 'pest') body += inp('pest', 'Sâu bệnh hoặc triệu chứng *', v.pest, ' required maxlength="120"') +
+      '<div class="two"><label>Mức độ *<select name="severity" required>' + selOpts(FM.SEV, v.severity, 'Chọn…') + '</select></label>' + inp('area_pct', 'Tỉ lệ cây bị hại (%)', v.area_pct, ' inputmode="decimal"') + '</div>' +
+      '<label>Biện pháp trại đã làm<textarea name="treatment" rows="2" maxlength="500">' + esc(v.treatment || '') + '</textarea></label><p class="small">Ghi đúng việc đã làm. App không gợi ý thuốc hay liều lượng.</p>' +
+      '<label>Tình trạng<select name="status">' + selOpts(FM.PST, v.status || 'theo_doi') + '</select></label>';
+    if (kind === 'harvest') body += '<div class="two">' + inp('kg', 'Sản lượng (kg) *', v.kg, ' required inputmode="decimal"') + '<label>Chất lượng<select name="grade">' + selOpts(FM.GRADE, v.grade, 'Chưa phân loại') + '</select></label></div>' +
+      '<div class="two">' + inp('loss_kg', 'Hao hụt (kg)', v.loss_kg || '', ' inputmode="decimal"') + inp('loss_reason', 'Lý do hao hụt', v.loss_reason, ' maxlength="200"') + '</div>';
+    body += '<label>Ghi chú<textarea name="note" rows="3" maxlength="2000">' + esc(v.note || '') + '</textarea></label>' +
+      (v.photos.length ? '<div class="fph">' + v.photos.map(x => '<label class="fkeep"><img data-pid="' + esc(x) + '" alt=""><span><input type="checkbox" name="drop" value="' + esc(x) + '"> Bỏ ảnh</span></label>').join('') + '</div>' : '') +
+      '<label>Thêm ảnh' + (kind === 'photo' ? ' *' : '') + '<input type="file" name="ph" accept="image/*" multiple></label>' +
+      '<label class="chk"><input type="checkbox" name="is_sample"' + (v.is_sample ? ' checked' : '') + '> Đây là dữ liệu thử, không phải số liệu thật</label>';
+    view.innerHTML = '<div class="pg-h">' + U.icon(FKC[kind]) + '<h1>' + (r ? 'Sửa' : 'Ghi') + ' ' + esc(FM.KIND[kind].toLowerCase()) + '</h1></div>' +
+      '<form id="frF" class="form" autocomplete="off">' + body + '<div class="btns"><button class="btn" type="submit">Lưu</button><a class="btn ghost" href="#so-trai">Hủy</a></div></form>';
+    view.querySelectorAll('img[data-pid]').forEach(async im => { const u = await FM.photo(im.dataset.pid); if (u) im.src = u; });
+    const f = $('#frF');
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      const val = n => { const el = f.querySelector('[name=' + n + ']'); return el ? el.value : undefined; };
+      const rec = { id: r ? r.id : undefined, kind, date: val('date'), variety_id: val('variety_id'), zone: val('zone'), note: val('note'), is_sample: f.querySelector('[name=is_sample]').checked,
+        action: val('action'), material: val('material'), amount: val('amount'), pest: val('pest'), severity: val('severity'), area_pct: val('area_pct'), treatment: val('treatment'), status: val('status'),
+        kg: val('kg'), grade: val('grade'), loss_kg: val('loss_kg'), loss_reason: val('loss_reason') };
+      const drops = [...f.querySelectorAll('[name=drop]')].filter(x => x.checked).map(x => x.value);
+      try {
+        const files = [...(f.querySelector('[name=ph]').files || [])], urls = [];
+        for (const file of files) { try { urls.push(await shrinkImage(file)); } catch (er) { throw new Error('Không đọc được ảnh ' + (file.name || '')); } }
+        await FM.save(rec, urls, drops); toast('Đã lưu ' + FM.KIND[kind].toLowerCase() + '.'); location.hash = 'so-trai';
+      } catch (err) { btn.disabled = false; toast('Chưa lưu: ' + (/quota|QuotaExceeded/i.test(err.message) ? 'bộ nhớ máy này đầy.' : err.message)); }
+    });
+    window.scrollTo(0, 0);
+  }
+
   /* ---------- About us ---------- */
   function renderAbout() {
     hdr({ back: 1, search: 1 }); st.crop = null; renderHomeTabbar('about'); setBrand(false);
@@ -980,6 +1148,7 @@
     view.innerHTML = switcher(c.variety_id) + (c._edited ? '<p class="note" style="margin:0 0 8px">Hồ sơ này có thông số đã sửa trên thiết bị. <a href="#quan-tri">Xem trong Quản trị</a></p>' : '') + html;
     const cur = view.querySelector('.sw-row [aria-current]'); if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
     bindCards();
+    if (t === 'tong-quan') view.insertAdjacentHTML('beforeend', '<p class="small pad flink"><a href="#so-trai-cay-' + esc(c.variety_id) + '">Sổ trại của cây này (chăm sóc, sâu bệnh, thu hoạch, ảnh)</a></p>');
     if (t === 'tong-quan') { bindGallery(); bindStrip(); bindSwipe(); bindCat(); fitHeroBoxes(); }
     if (t === 'quy-trinh') bindProcess();
     if (t === 'chi-phi') bindCost();
@@ -1005,7 +1174,11 @@
     if (h === 'trang-chinh' || h === '') return renderHubPage();
     if (h === 'truy-xuat') { pageTop(); setBrand(); return Intro.renderTrace(view); }
     if (h.split('?')[0] === 'tham-quan') { pageTop(); setBrand('Tham quan nông trại'); document.title = 'Tham quan nông trại – HUESA SMART FARM'; const dn = /[?&]don=([^&]+)/.exec(h); return Intro.renderTour(view, toast, { note: dn ? 'Khách của đơn ' + dn[1] : '' }); }
-    if (!m && !p) { if (h === 'tim-kiem') return renderLibrary(true, 'tat-ca'); if (h === 'thu-vien') return renderLibHome(); if (h === 'quan-tri') return renderAdmin(); if (h === 'nguoi-dung') return renderUsers(); if (h === 'nhat-ky') return renderAudit(); return renderLibHome(); }
+    if (h === 'so-trai') return renderFarm();
+    const fc = /^so-trai-cay-([A-Z]{3}-[A-Z]{3}-\d{3})$/.exec(h); if (fc) return renderFarm(fc[1]);
+    const fn = /^so-trai-moi-(care|pest|harvest|photo)$/.exec(h); if (fn) return renderFarmForm(fn[1]);
+    const fe = /^so-trai-sua-(F[a-z0-9]+)$/.exec(h); if (fe) return renderFarmForm(null, fe[1]);
+    if (!m && !p) { if (h === 'tim-kiem') return renderLibrary(true, 'tat-ca'); if (h === 'thu-vien') return renderLibHome(); if (h === 'quan-tri') return renderAdmin(); if (h === 'them-cay') return renderAddCrop(); if (h === 'nguoi-dung') return renderUsers(); if (h === 'nhat-ky') return renderAudit(); return renderLibHome(); }
     const id = (m || p)[1];
     try { st.crop = await D.getCrop(id); }
     catch (e) { view.innerHTML = '<p class="empty">Không tìm thấy hồ sơ ' + esc(id) + '. <a href="#thu-vien">Về thư viện</a></p>'; tabbar.hidden = true; return; }
@@ -1025,6 +1198,8 @@
     const last = D.prefs.get('last', '') || (st.idx ? st.idx.crops[0].variety_id : '');
     location.hash = /^#in-/.test(h) && st.crop ? 'c-' + st.crop.variety_id + '-ky-thuat'
       : /^#don-/.test(h) ? 'c-' + last + '-gio-hang'
+      : /^#so-trai-(moi|sua)-/.test(h) ? 'so-trai'
+      : /^#so-trai/.test(h) ? 'trang-chinh'
       : /^#thu-vien-/.test(h) ? 'thu-vien'
       : /^#c-/.test(h) && st.crop ? 'thu-vien-' + U.catOf(st.crop).id
       : (h === '#thu-vien' || h === '#tim-kiem' || h === '#truy-xuat' || h === '#gioi-thieu' || /^#tham-quan/.test(h) || h === '#van-hanh') ? 'trang-chinh' : 'thu-vien';

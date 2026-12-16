@@ -7,7 +7,8 @@
    Giỏ hàng, yêu thích, tùy chọn: vẫn lưu trên thiết bị (đơn hàng lên máy chủ ở sprint sau). */
 (function () {
   const CFG = window.APP_CONFIG || {};
-  const SERVER = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase && window.supabase.createClient);
+  const SB_KEY = CFG.SUPABASE_PUBLISHABLE_KEY || CFG.SUPABASE_ANON_KEY; // khóa công khai (publishable / anon), không bao giờ là khóa secret
+  const SERVER = !!(CFG.SUPABASE_URL && SB_KEY && !/^sb_secret_|service_role/.test(SB_KEY) && window.supabase && window.supabase.createClient);
   const BASE = 'data/';
   const cache = new Map();
   async function getJSON(path) {
@@ -81,7 +82,7 @@
   }
 
   /* ---------- Supabase ---------- */
-  const sb = SERVER ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
+  const sb = SERVER ? window.supabase.createClient(CFG.SUPABASE_URL, SB_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'huesa-auth' }
   }) : null;
   function fail(error) {
@@ -119,12 +120,185 @@
     return { generated: new Date().toISOString(), crops, varieties: varieties.filter(v => v.active !== false), variety_params, code_aliases, sources, settings };
   }
 
+  /* ---------- Sprint 1: thông tin chung và hồ sơ mới (chế độ trên máy) ---------- */
+  // Thông tin chung sửa được: cột của bảng crops và varieties (cùng tên cột CSDL).
+  const CROP_F = ['name_vi', 'name_en', 'name_sci', 'family', 'group_name'];
+  const VAR_F = ['variety_name', 'condition', 'commercial_value', 'notes'];
+  const INFO_F = CROP_F.concat(VAR_F);
+  const LOCAL_NEW = 'local_new_crops';   // kv: [{ crop: {...}, variety: {...} }] hồ sơ thêm trên máy này
+  async function applyLocal(snap) {
+    const r = JSON.parse(JSON.stringify(snap));
+    for (const a of await kv.get(LOCAL_NEW, [])) {
+      if (!r.crops.some(c => c.crop_id === a.crop.crop_id)) r.crops.push(a.crop);
+      if (!r.varieties.some(v => v.variety_id === a.variety.variety_id)) r.varieties.push(Object.assign({ local_new: true }, a.variety));
+    }
+    for (const o of await overrides.all()) {
+      if (!o || !o.info) continue;
+      const v = r.varieties.find(x => x.variety_id === o.variety_id); if (!v) continue;
+      const c = r.crops.find(x => x.crop_id === v.crop_id);
+      for (const [k, val] of Object.entries(o.info)) { if (CROP_F.includes(k)) { if (c) c[k] = val; } else if (VAR_F.includes(k)) v[k] = val; }
+    }
+    return r;
+  }
+  // Kiểm tra dữ liệu nhập (dùng chung cho sửa và thêm). Trả về object sạch hoặc ném lỗi.
+  function cleanInfo(info, needName) {
+    const out = {};
+    for (const k of INFO_F) if (k in info) { const t = String(info[k] == null ? '' : info[k]).trim().slice(0, k === 'notes' ? 2000 : 200); out[k] = t || null; }
+    if ((needName || 'name_vi' in out) && !out.name_vi) throw new Error('Cần tên tiếng Việt.');
+    return out;
+  }
+  async function localLog(table, op, key, before, after) {
+    const log = await kv.get('local_audit', []), at = new Date().toISOString();
+    const changed = Object.keys(after || {}).filter(k => JSON.stringify((before || {})[k] ?? null) !== JSON.stringify(after[k] ?? null));
+    log.unshift({ id: at + JSON.stringify(key), at, actor_name: 'Trên máy này', table_name: table, op, row_key: key, changed, old_row: before || null, new_row: after });
+    await kv.set('local_audit', log.slice(0, 300));
+  }
+  // Sửa thông tin chung của một hồ sơ. Trả về số trường đã đổi.
+  async function saveInfo(id, info) {
+    const m = await getModel(), c = m.full.get(id); if (!c) throw new Error('Không có hồ sơ ' + id);
+    const clean = cleanInfo(info), cur = { name_vi: c.name_vi, name_en: c.name_en, name_sci: c.name_sci, family: c.family, group_name: c.group,
+      variety_name: c.variety_name, condition: c.condition, commercial_value: c.commercial_value, notes: c.notes };
+    const diff = {}, before = {};
+    for (const [k, v] of Object.entries(clean)) if ((cur[k] ?? null) !== v) { diff[k] = v; before[k] = cur[k] ?? null; }
+    if (!Object.keys(diff).length) return 0;
+    if (!SERVER) {
+      const o = (await overrides.get(id)) || { variety_id: id, params: {} };
+      o.info = Object.assign({}, o.info || {}, diff); o.updated = new Date().toISOString();
+      await overrides.put(o); await localLog('varieties', 'UPDATE', { variety_id: id }, before, diff);
+      await getModel(true); return Object.keys(diff).length;
+    }
+    const cf = {}, vf = {};
+    for (const [k, v] of Object.entries(diff)) (CROP_F.includes(k) ? cf : vf)[k] = v;
+    if (Object.keys(cf).length) { const { data, error } = await sb.from('crops').update(cf).eq('crop_id', c.crop_id).select('crop_id'); fail(error); if (!data || !data.length) throw new Error('Không lưu được: chỉ chủ trại, quản lý được sửa.'); }
+    if (Object.keys(vf).length) { const { data, error } = await sb.from('varieties').update(vf).eq('variety_id', id).select('variety_id'); fail(error); if (!data || !data.length) throw new Error('Không lưu được: chỉ chủ trại, quản lý được sửa.'); }
+    await getModel(true); return Object.keys(diff).length;
+  }
+  // Thêm hồ sơ cây mới: mọi thông số để "chưa có" (không tự điền số liệu). Trả về Variety ID mới.
+  async function addCrop(info) {
+    const crop_id = String(info.crop_id || '').trim().toUpperCase();
+    if (!/^[A-Z]{3}-[A-Z]{3}$/.test(crop_id)) throw new Error('Mã cây gồm 3 chữ, gạch nối, 3 chữ (ví dụ BRA-JUN).');
+    const clean = cleanInfo(info, true);
+    if (!clean.group_name) throw new Error('Cần chọn nhóm cây.');
+    const m = await getModel(), used = new Set([...m.full.keys()]);
+    let n = 1; while (used.has(crop_id + '-' + String(n).padStart(3, '0'))) n++;
+    if (n > 999) throw new Error('Mã cây này đã đủ 999 giống.');
+    const variety_id = crop_id + '-' + String(n).padStart(3, '0');
+    const existing = [...m.full.values()].find(x => x.crop_id === crop_id);
+    if (existing && norm(existing.name_vi) !== norm(clean.name_vi)) throw new Error('Mã ' + crop_id + ' đã dùng cho ' + existing.name_vi + '. Chọn mã khác, hoặc nhập đúng tên để thêm giống mới.');
+    const crop = { crop_id, name_vi: clean.name_vi, name_en: clean.name_en ?? null, name_sci: clean.name_sci ?? null, family: clean.family ?? null, group_name: clean.group_name };
+    const variety = { variety_id, crop_id, variety_name: clean.variety_name ?? null, condition: clean.condition ?? null, zone_legacy: null, suitability: null, list_no: null,
+      commercial_value: clean.commercial_value ?? null, calendar: null, calendar_note: null, notes: clean.notes ?? null, cost_norms: {}, data_origin: {}, images: [], origin: 'app',
+      updated_at: new Date().toISOString() };
+    if (!SERVER) {
+      const a = await kv.get(LOCAL_NEW, []); a.push({ crop, variety }); await kv.set(LOCAL_NEW, a);
+      await localLog('varieties', 'INSERT', { variety_id }, null, Object.assign({}, crop, variety));
+      await getModel(true); return variety_id;
+    }
+    if (!existing) { const r = await sb.from('crops').insert(crop); fail(r.error); }
+    const { updated_at, ...vrow } = variety;
+    const r2 = await sb.from('varieties').insert(vrow); fail(r2.error);
+    await getModel(true); return variety_id;
+  }
+  // Xóa hồ sơ đã thêm trên máy này (không xóa được hồ sơ gốc).
+  async function removeLocalCrop(id) {
+    if (SERVER) throw new Error('Khi nối máy chủ, ẩn hồ sơ thay vì xóa (sprint sau).');
+    const a = await kv.get(LOCAL_NEW, []), b = a.filter(x => x.variety.variety_id !== id);
+    if (a.length === b.length) throw new Error('Chỉ xóa được hồ sơ thêm trên máy này.');
+    await kv.set(LOCAL_NEW, b); await overrides.remove(id); await localLog('varieties', 'DELETE', { variety_id: id }, { variety_id: id }, {});
+    await getModel(true);
+  }
+  /* ---------- Sổ trại (sprint 1, module 3): chăm sóc, sâu bệnh, thu hoạch, ảnh ----------
+     Lưu trên thiết bị (kv 'farm_logs', ảnh ở kv 'farm_photo_<id>'), kể cả khi đã nối máy chủ; module 5 mới đồng bộ.
+     App không tự điền số liệu kỹ thuật hay gợi ý thuốc: mọi nội dung do người dùng nhập. */
+  const FARM = 'farm_logs', FPH = 'farm_photo_';
+  const FKIND = { care: 'Chăm sóc', pest: 'Sâu bệnh', harvest: 'Thu hoạch', photo: 'Ảnh' };
+  const CARE_ACTS = ['Tưới', 'Bón phân', 'Làm cỏ', 'Tỉa, bấm ngọn', 'Phun, xử lý', 'Gieo, trồng', 'Khác'];
+  const SEV = { nhe: 'Nhẹ', vua: 'Vừa', nang: 'Nặng' }, PST = { theo_doi: 'Đang theo dõi', dang_xu_ly: 'Đang xử lý', da_xu_ly: 'Đã xử lý' };
+  const GRADE = { A: 'Loại A', B: 'Loại B', C: 'Loại C', khac: 'Khác' };
+  const T = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const num = (v, lo, hi, lbl, req) => {
+    const t = String(v == null ? '' : v).trim().replace(',', '.'); if (t === '') { if (req) throw new Error('Cần nhập ' + lbl + '.'); return null; }
+    const x = Number(t); if (!isFinite(x) || x < lo || x > hi) throw new Error(lbl[0].toUpperCase() + lbl.slice(1) + ' phải từ ' + lo + ' đến ' + hi + '.'); return Math.round(x * 1000) / 1000;
+  };
+  // Kiểm tra và làm sạch một bản ghi. ids: tập Variety ID hợp lệ (mã cây có sẵn, không tạo mã mới).
+  function farmClean(r, ids) {
+    if (!r || !FKIND[r.kind]) throw new Error('Loại bản ghi không hợp lệ.');
+    const o = { id: T(r.id, 40), kind: r.kind, variety_id: T(r.variety_id, 20) || null, zone: T(r.zone, 40) || null, date: T(r.date, 10), note: T(r.note, 2000) || null, is_sample: !!r.is_sample, photos: Array.isArray(r.photos) ? r.photos.map(x => T(x, 60)).filter(Boolean).slice(0, 12) : [] };
+    if (o.variety_id && !ids.has(o.variety_id)) throw new Error('Mã cây ' + o.variety_id + ' không có trong thư viện.');
+    if (!o.variety_id && r.kind !== 'photo') throw new Error('Cần chọn cây.');
+    if (!o.variety_id && !o.zone) throw new Error('Cần chọn cây hoặc ghi khu vực.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date) || isNaN(Date.parse(o.date))) throw new Error('Ngày không hợp lệ.');
+    if (r.kind === 'care') { o.action = CARE_ACTS.includes(r.action) ? r.action : null; if (!o.action) throw new Error('Cần chọn việc chăm sóc.'); o.material = T(r.material, 200) || null; o.amount = T(r.amount, 60) || null; }
+    if (r.kind === 'pest') {
+      o.pest = T(r.pest, 120); if (!o.pest) throw new Error('Cần ghi tên sâu bệnh hoặc triệu chứng.');
+      o.severity = SEV[r.severity] ? r.severity : null; if (!o.severity) throw new Error('Cần chọn mức độ.');
+      o.area_pct = num(r.area_pct, 0, 100, 'tỉ lệ cây bị hại (%)'); o.treatment = T(r.treatment, 500) || null; o.status = PST[r.status] ? r.status : 'theo_doi';
+    }
+    if (r.kind === 'harvest') {
+      o.kg = num(r.kg, 0.001, 100000, 'sản lượng (kg)', true); o.loss_kg = num(r.loss_kg, 0, 100000, 'hao hụt (kg)') || 0;
+      o.grade = GRADE[r.grade] ? r.grade : null; o.loss_reason = T(r.loss_reason, 200) || null;
+    }
+    if (r.kind === 'photo' && !o.photos.length && !r._newPhotos) throw new Error('Cần chọn ít nhất 1 ảnh.');
+    return o;
+  }
+  const farm = {
+    KIND: FKIND, CARE_ACTS, SEV, PST, GRADE,
+    async list() { return (await kv.get(FARM, [])).slice(); },
+    async get(id) { return (await kv.get(FARM, [])).find(x => x.id === id) || null; },
+    photo: id => kv.get(FPH + id, null),
+    // Lưu (thêm hoặc sửa). newPhotos: mảng data URL ảnh đã thu nhỏ; dropPhotos: id ảnh bỏ đi.
+    async save(rec, newPhotos, dropPhotos) {
+      const m = await getModel(), ids = new Set(m.index.crops.map(c => c.variety_id)), all = await kv.get(FARM, []);
+      const old = rec.id ? all.find(x => x.id === rec.id) : null;
+      if (rec.id && !old) throw new Error('Không còn bản ghi này.');
+      const drop = new Set(dropPhotos || []), add = (newPhotos || []).filter(u => /^data:image\/(jpeg|png|webp);base64,/.test(u));
+      const keep = (old ? old.photos : []).filter(x => !drop.has(x));
+      if (keep.length + add.length > 12) throw new Error('Mỗi bản ghi tối đa 12 ảnh.');
+      const o = farmClean(Object.assign({}, rec, { photos: keep, _newPhotos: add.length }), ids), now = new Date().toISOString(), who = (me && me.profile && me.profile.full_name) || '';
+      o.id = old ? old.id : 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      for (const u of add) { const pid = o.id + '-' + Math.random().toString(36).slice(2, 9); await kv.set(FPH + pid, u); o.photos.push(pid); }
+      for (const x of drop) if (old && old.photos.includes(x)) await kv.del(FPH + x);
+      o.created_at = old ? old.created_at : now; o.created_by = old ? old.created_by : who; o.updated_at = now;
+      const next = old ? all.map(x => x.id === o.id ? o : x) : all.concat([o]);
+      await kv.set(FARM, next);
+      const strip = x => { if (!x) return x; const y = Object.assign({}, x); delete y.created_at; delete y.updated_at; return y; };
+      await localLog('farm_logs', old ? 'UPDATE' : 'INSERT', { id: o.id }, strip(old), strip(o));
+      return o.id;
+    },
+    async remove(id) {
+      const all = await kv.get(FARM, []), old = all.find(x => x.id === id); if (!old) throw new Error('Không còn bản ghi này.');
+      for (const x of old.photos) await kv.del(FPH + x);
+      await kv.set(FARM, all.filter(x => x.id !== id)); await localLog('farm_logs', 'DELETE', { id }, old, {});
+    },
+    async exportData() { const logs = await kv.get(FARM, []), photos = {}; for (const r of logs) for (const x of r.photos) { const u = await kv.get(FPH + x, null); if (u) photos[x] = u; } return { logs, photos }; },
+    // Nhập: thêm bản ghi mới, thay bản ghi cùng id nếu file mới hơn. Bỏ qua dòng sai (mã cây lạ, thiếu trường). Trả về số dòng đã nhận.
+    async importData(f) {
+      if (!f || !Array.isArray(f.logs)) return 0;
+      const m = await getModel(), ids = new Set(m.index.crops.map(c => c.variety_id)), all = await kv.get(FARM, []), photos = f.photos || {};
+      let n = 0;
+      for (const r of f.logs) {
+        let o; try { o = farmClean(Object.assign({}, r, { _newPhotos: 1 }), ids); } catch (e) { continue; }
+        if (!/^F[a-z0-9]{6,30}$/.test(o.id)) continue;
+        o.photos = o.photos.filter(x => x.startsWith(o.id + '-') && /^data:image\/(jpeg|png|webp);base64,/.test(photos[x] || ''));
+        if (r.kind === 'photo' && !o.photos.length) continue;
+        o.created_at = T(r.created_at, 40); o.created_by = T(r.created_by, 80); o.updated_at = T(r.updated_at, 40);
+        const i = all.findIndex(x => x.id === o.id);
+        if (i >= 0 && !(o.updated_at > all[i].updated_at)) continue;
+        for (const x of o.photos) await kv.set(FPH + x, photos[x]);
+        if (i >= 0) all[i] = o; else all.push(o); n++;
+      }
+      if (n) { await kv.set(FARM, all); await localLog('farm_logs', 'IMPORT', { file: 'json' }, null, { rows: n }); }
+      return n;
+    }
+  };
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().trim();
+
   /* ---------- Bảng dữ liệu → hồ sơ cây (cùng dạng JSON của bản 0.1.0) ---------- */
   let rowsP = null, model = null;
   async function loadRows(force) {
     if (rowsP && !force) return rowsP;
     rowsP = (async () => {
-      if (!SERVER) { const r = await getJSON('db-snapshot.json'); r._from = 'snapshot'; return r; }
+      if (!SERVER) { const r = await applyLocal(await getJSON('db-snapshot.json')); r._from = 'snapshot'; return r; }
       try { const r = await serverRows(); await kv.set('rows', r); r._from = 'server'; return r; }
       catch (e) {
         const c = await kv.get('rows', null);
@@ -169,14 +343,14 @@
         name_vi: c.name_vi, name_en: c.name_en, name_sci: c.name_sci, family: c.family, group: c.group_name,
         condition: v.condition, zone: v.zone_legacy, suitability: v.suitability, list: v.list_no, commercial_value: v.commercial_value,
         calendar: v.calendar || [], calendar_note: v.calendar_note, params: p, cost_norms: v.cost_norms || {}, notes: v.notes,
-        data_origin: v.data_origin || {}, aliases, images: imgs, updated_at: v.updated_at
+        data_origin: v.data_origin || {}, aliases, images: imgs, updated_at: v.updated_at, local_new: !!v.local_new
       };
       full.set(v.variety_id, crop);
       const vals = Object.values(p), g = p['growth.das'] || {};
       index.push({
         variety_id: v.variety_id, crop_id: v.crop_id, name_vi: c.name_vi, name_en: c.name_en, name_sci: c.name_sci, family: c.family,
         group: c.group_name, condition: v.condition, list: v.list_no, aliases, calendar: v.calendar || [], origin: v.origin,
-        excel_code: crop.excel.ma_ho_so, das: g.v != null ? g.v : g.hi, thumb: imgs[0] ? (imgs[0].thumb || imgs[0].src) : null,
+        excel_code: crop.excel.ma_ho_so, local_new: !!v.local_new, das: g.v != null ? g.v : g.hi, thumb: imgs[0] ? (imgs[0].thumb || imgs[0].src) : null,
         completeness: Math.round(Math.min(1, vals.filter(x => x.status !== 'chua_co').length / Math.max(1, vals.length)) * 100) / 100
       });
     }
@@ -212,6 +386,7 @@
       const r = me && me.profile && me.profile.active !== false ? me.profile.role : null;
       if (what === 'edit' || what === 'audit') return r === 'owner' || r === 'manager';
       if (what === 'users') return r === 'owner';
+      if (what === 'farm') return !!r && r !== 'viewer';
       return !!r;
     },
     async load() {
@@ -307,7 +482,7 @@
 
   window.DataSource = {
     mode: auth.mode,
-    auth, admin, saveParams,
+    auth, admin, saveParams, saveInfo, addCrop, removeLocalCrop, INFO_F, farm,
     reload: () => getModel(true),
     async getIndex() { const m = await getModel(); return JSON.parse(JSON.stringify(m.index)); },
     getSchema: () => getJSON('schema.json'),
@@ -328,13 +503,13 @@
     async exportAll() {
       const m = await getModel();
       const crops = await Promise.all(m.index.crops.map(c => this.getCrop(c.variety_id)));
-      return { app: 'HUESA SMART FARM – Crop Library', version: '0.2.0', mode: auth.mode, exported_at: new Date().toISOString(), crops, overrides: SERVER ? [] : await overrides.all(), cart: cartMem };
+      return { app: 'HUESA SMART FARM – Crop Library', version: '0.4.0', mode: auth.mode, exported_at: new Date().toISOString(), crops, overrides: SERVER ? [] : await overrides.all(), new_crops: SERVER ? [] : await kv.get(LOCAL_NEW, []), cart: cartMem, farm: await farm.exportData() };
     },
     // Nhận file đã xuất. Chỉ nhận Variety ID có trong thư viện. Trả về số hồ sơ đã nhập.
     // Khi nối máy chủ: chỉ nhập giỏ hàng (thông số sửa trực tiếp để có nhật ký).
     async importAll(obj) {
       const m = await getModel(), ids = new Set(m.index.crops.map(c => c.variety_id));
-      if (!obj || (!Array.isArray(obj.overrides) && !Array.isArray(obj.crops) && !Array.isArray(obj.cart))) throw new Error('File không đúng định dạng xuất của app.');
+      if (!obj || (!Array.isArray(obj.overrides) && !Array.isArray(obj.crops) && !Array.isArray(obj.cart) && !(obj.farm && Array.isArray(obj.farm.logs)))) throw new Error('File không đúng định dạng xuất của app.');
       let n = 0;
       if (Array.isArray(obj.cart)) {
         const keep = obj.cart.filter(l => l && typeof l === 'object' && ids.has(l.variety));
@@ -343,9 +518,21 @@
         if (add.length) await cartSave(cartMem.concat(add));
         this._cartImported = add.length;
       }
+      this._farmImported = obj.farm ? await farm.importData(obj.farm) : 0;
       if (SERVER) return 0;
+      if (Array.isArray(obj.new_crops) && obj.new_crops.length) {
+        const a = await kv.get(LOCAL_NEW, []), have = new Set(a.map(x => x.variety.variety_id));
+        for (const x of obj.new_crops) {
+          const vid = x && x.variety && x.variety.variety_id, cid = x && x.crop && x.crop.crop_id;
+          if (!vid || ids.has(vid) || have.has(vid) || !/^[A-Z]{3}-[A-Z]{3}-\d{3}$/.test(vid) || !/^[A-Z]{3}-[A-Z]{3}$/.test(cid) || x.variety.crop_id !== cid || !x.crop.name_vi) continue;
+          a.push({ crop: Object.assign({ crop_id: cid }, cleanInfo(x.crop)), variety: Object.assign({}, x.variety, cleanInfo(x.variety), { images: [], cost_norms: {}, data_origin: {}, origin: 'app' }) });
+          have.add(vid); ids.add(vid); n++;
+        }
+        await kv.set(LOCAL_NEW, a); await getModel(true);
+      }
       if (Array.isArray(obj.overrides) && obj.overrides.length) {
-        for (const o of obj.overrides) if (o && ids.has(o.variety_id) && o.params && typeof o.params === 'object') { await overrides.put({ variety_id: o.variety_id, params: o.params, updated: o.updated || '' }); n++; }
+        for (const o of obj.overrides) if (o && ids.has(o.variety_id) && o.params && typeof o.params === 'object') { const rec = { variety_id: o.variety_id, params: o.params, updated: o.updated || '' }; if (o.info && typeof o.info === 'object') rec.info = cleanInfo(o.info); await overrides.put(rec); n++; }
+        await getModel(true);
       } else {
         for (const c of obj.crops || []) {
           if (!c || !ids.has(c.variety_id) || !c.params) continue;

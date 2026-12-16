@@ -433,3 +433,21 @@ button.chip-w:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* 0.2.3b: tên nhóm "Rau củ, quả" vừa ô */
 button.chip-w{width:132px;font-size:12.5px;gap:4px;padding:6px 7px 6px 9px}
+/* Sổ trại (sprint 1, module 3) */
+.flist{list-style:none;margin:8px 0;padding:0 14px;display:grid;gap:10px}
+.fitem{background:#fff;border:1px solid #e3e8e1;border-radius:14px;padding:10px 12px}
+.fitem h3{margin:4px 0 2px;font-size:15.5px}.fitem p{margin:2px 0}
+.fh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fh .od{font-weight:700;font-size:13px;color:#3d4a3f}
+.fk-care{background:#e7f5e6;color:#215c25}.fk-pest{background:#fdeceb;color:#8c2a20}.fk-harvest{background:#fff3e0;color:#8a5300}.fk-photo{background:#e8f0fb;color:#1f4f8a}
+.fph{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.fthumb,.fkeep{padding:0;border:1px solid #dfe5dc;border-radius:10px;background:#f4f6f2;overflow:hidden;display:inline-flex;flex-direction:column;align-items:center}
+.fthumb img,.fkeep img{width:76px;height:76px;object-fit:cover;display:block}.fthumb.miss{opacity:.4}
+.fkeep span{font-size:12px;padding:2px 4px}.fbig{width:100%;height:auto;border-radius:12px}
+.ffilter{margin:8px 0}.chk{display:inline-flex !important;align-items:center;gap:6px;font-weight:500}
+.ftbl{width:100%;border-collapse:collapse;font-size:14px}.ftbl th,.ftbl td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceee9}
+.flink{margin-top:10px}
+/* iPhone, Safari (16/12/2026): ô nhập chữ ≥16px để Safari không tự phóng to khi chạm; bảng cuộn ngang; ô chọn trong form */
+.form textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font:inherit;font-size:16px;resize:vertical}
+.form .chk input{width:auto;min-height:0;margin:0}
+.tblw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px !important}}
