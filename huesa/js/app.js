@@ -7,7 +7,7 @@
     ['tong-quan', 'Tổng quan', 'info'], ['ky-thuat', 'Kỹ thuật', 'leaf'], ['quy-trinh', 'Quy trình', 'layers'],
     ['chi-phi', 'Chi phí', 'calc'], ['gio-hang', 'Giỏ hàng', 'cart'], ['san-luong', 'Sản lượng', 'bars']
   ];
-  const APP_VERSION = '0.3.3';
+  const APP_VERSION = '0.4.0';
   const A = D.auth;
   const st = { idx: null, schema: null, S: null, src: null, cust: null, crop: null, tab: 'tong-quan', lib: { q: '', group: '', cond: '', month: '', dur: '', data: '', fav: false } };
 
@@ -555,6 +555,9 @@
           '<div class="two"><label>Trạng thái<select name="status">' + stOpt(p.status) + '</select></label><label>Nguồn (mã, cách nhau dấu phẩy)<input name="src" value="' + nv((p.src || []).join(', ')) + '"></label></div>' +
           '<label>Ghi chú<input name="note" value="' + nv(p.note) + '"></label></fieldset>';
       }).join('') + '<div class="btns sticky-act"><button class="btn" type="submit">Lưu thay đổi</button>' + (SV ? '' : '<button class="btn ghost" type="button" id="aReset">Khôi phục dữ liệu gốc của cây này</button>') + '</div></form>' +
+      '<section class="sec" id="xlSec"><div class="sec-h">' + U.icon('layers') + '<h2>Nhập từ Excel</h2></div>' +
+      '<p class="small pad">Chọn file Master Database (.xlsx) bản mới nhất. App đọc file ngay trên máy, so với dữ liệu đang có và cho bạn xem trước. Chưa lưu gì cho tới khi bạn bấm Lưu. Không xóa dữ liệu cũ; giá trị cũ còn trong Nhật ký thay đổi.</p>' +
+      '<div class="btns"><label class="btn" for="xlFile">Chọn file Excel</label><input type="file" id="xlFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div><div id="xlOut"></div></section>' +
       '<section class="sec"><div class="sec-h">' + U.icon('copy') + '<h2>Xuất / nhập JSON</h2></div><div class="btns"><button class="btn" id="aExp">Xuất dữ liệu JSON</button><label class="btn ghost" for="aImp">Nhập lại file JSON</label><input type="file" id="aImp" accept="application/json,.json" hidden></div>' +
       '<p class="small pad">' + (SV ? 'File xuất gồm toàn bộ ' + st.idx.count + ' hồ sơ và giỏ hàng trên máy này. Khi đã nối máy chủ, nhập file chỉ thêm giỏ hàng; thông số sửa trực tiếp ở trên để có nhật ký.' : 'File xuất gồm toàn bộ ' + st.idx.count + ' hồ sơ (đã gộp chỉnh sửa), danh sách chỉnh sửa và giỏ hàng. Nhập lại trên máy khác để mang theo các chỉnh sửa.') + '</p></section>';
     $('#aCrop').addEventListener('change', e => { D.prefs.set('adminCrop', e.target.value); renderAdmin(); });
@@ -602,6 +605,7 @@
         setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Đã xuất file JSON.');
       } catch (e) { copyText(txt, 'Đã sao chép JSON.'); }
     });
+    bindExcel();
     $('#aImp').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       try { const n = await D.importAll(JSON.parse(await f.text())); const k = D._cartImported || 0; D._cartImported = 0; const fk = D._farmImported || 0; D._farmImported = 0; toast((n ? 'Đã nhập chỉnh sửa cho ' + n + ' hồ sơ.' : 'Không có thông số nào khác dữ liệu gốc.') + (k ? ' Thêm ' + k + ' dòng giỏ hàng.' : '') + (fk ? ' Sổ trại: ' + fk + ' bản ghi.' : '')); renderAdmin(); }
@@ -609,8 +613,46 @@
     });
   }
 
+  /* ---------- Nhập từ Excel (Master Database) ---------- */
+  function bindExcel() {
+    const inp = $('#xlFile'), out = $('#xlOut'); if (!inp || !window.ExcelImport) return;
+    const X = window.ExcelImport, T = { new_crop: 'Cây mới', info: 'Thông tin chung', param: 'Thông số', source: 'Nguồn tài liệu' };
+    const FL = { name_vi: 'Tên tiếng Việt', name_en: 'Tên tiếng Anh', name_sci: 'Tên khoa học', family: 'Họ thực vật', group_name: 'Nhóm cây' };
+    const pv = p => { if (!p || p.status === 'chua_co') return 'chưa có'; const n = x => C.fmtN(x, x % 1 ? 2 : 0); const a = []; if (p.v != null) a.push(n(p.v)); if (p.lo != null) a.push(n(p.lo) + '–' + n(p.hi)); if (p.min != null || p.max != null) a.push('ngưỡng ' + (p.min != null ? n(p.min) : '?') + '–' + (p.max != null ? n(p.max) : '?')); if (!a.length && p.text) a.push(p.text); return a.join(', ') + (p.unit ? ' ' + p.unit : '') + ' · ' + ((st.schema.statuses[p.status] || {}).label || p.status) + ((p.src || []).length ? ' · ' + p.src.join(', ') : ''); };
+    const line = it => it.type === 'new_crop' ? esc(it.info.name_vi) + ' · ' + esc(it.vid) + ' · ' + esc(it.info.group_name)
+      : it.type === 'info' ? esc(it.label) + ' · ' + esc(FL[it.field]) + ': <s>' + esc(it.old || 'trống') + '</s> → ' + esc(it.val)
+      : it.type === 'param' ? esc(it.label) + ' · ' + esc(U.label(it.key)) + ': <s>' + esc(pv(it.old)) + '</s> → ' + esc(pv(it.val))
+      : esc(it.code) + ': ' + (it.old ? '<s>' + esc(it.old.title) + '</s> → ' : '<b>mới</b> ') + esc(it.val.title) + (it.val.url ? ' <span class="small">(' + esc(it.val.url) + ')</span>' : '');
+    inp.addEventListener('change', async () => {
+      const f = inp.files[0]; inp.value = ''; if (!f) return;
+      out.innerHTML = '<p class="loading">Đang đọc ' + esc(f.name) + '…</p>';
+      let p; try { p = await X.plan(await X.readXlsx(await f.arrayBuffer()), f.name); } catch (e) { out.innerHTML = '<p class="note warn">Không đọc được file: ' + esc(e.message) + '</p>'; return; }
+      const sk = p.skipped, groups = ['new_crop', 'info', 'param', 'source'];
+      out.innerHTML = '<div class="note"><b>' + esc(f.name) + '</b>' + (p.version ? ' · bản ' + esc(p.version) : '') + '<br>' +
+        (p.items.length ? groups.filter(g => p.counts[g]).map(g => T[g] + ': ' + p.counts[g]).join(' · ') : 'Không có gì khác dữ liệu đang có.') +
+        (sk.unmapped || sk.noValue || sk.badId.length || sk.noCrop.length ? '<br><span class="small">Không tự nạp: ' + [sk.unmapped ? sk.unmapped + ' dòng thông số chưa có ô tương ứng trong app (vẫn giữ trong file)' : '', sk.noValue ? sk.noValue + ' dòng cần nghiên cứu, cần đo (không ghi đè số đang có)' : '', sk.badId.length ? sk.badId.length + ' cây có mã chưa đúng dạng AAA-AAA-000 (' + esc(sk.badId.slice(0, 4).join(', ')) + (sk.badId.length > 4 ? '…' : '') + '), thêm tay ở Thêm hồ sơ cây mới' : '', sk.noCrop.length ? 'thông số của mã chưa có trong thư viện: ' + esc(sk.noCrop.join(', ')) : ''].filter(Boolean).join('; ') + '.</span>' : '') + '</div>' +
+        (p.items.length ? '<form id="xlForm">' + groups.filter(g => p.counts[g]).map(g => '<fieldset class="adm"><legend>' + T[g] + ' (' + p.counts[g] + ')' + (g === 'info' ? ' · ô chưa chọn sẵn là app đang có chữ khác, bạn tự quyết' : '') + '</legend>' +
+          p.items.filter(it => it.type === g).map(it => '<label class="chk xl"><input type="checkbox" name="xl" value="' + it.n + '"' + (it.on ? ' checked' : '') + '> <span>' + line(it) + '</span></label>').join('') + '</fieldset>').join('') +
+          '<div class="btns sticky-act"><button class="btn" type="submit">Lưu các mục đã chọn' + (D.mode === 'server' ? ' lên máy chủ' : '') + '</button><button class="btn ghost" type="button" id="xlCancel">Hủy</button></div></form>' : '');
+      const fm = $('#xlForm'); if (!fm) return;
+      $('#xlCancel').addEventListener('click', () => { out.innerHTML = ''; });
+      fm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const chosen = new Set([...fm.querySelectorAll('[name=xl]')].filter(x => x.checked).map(x => +x.value));
+        if (!chosen.size) { toast('Chưa chọn mục nào.'); return; }
+        const b = fm.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'Đang lưu ' + chosen.size + ' mục…';
+        let r; try { r = await X.apply(p, chosen); } catch (err) { b.disabled = false; toast('Chưa lưu được: ' + err.message); return; }
+        st.idx = await D.getIndex(); st.src = await D.getSources();
+        toast('Đã lưu ' + r.done + ' mục từ Excel' + (r.errors.length ? ', ' + r.errors.length + ' mục lỗi' : '') + '.');
+        out.innerHTML = '<p class="note">Đã lưu ' + r.done + ' mục từ ' + esc(p.file) + '.' + (r.errors.length ? '</p><p class="note warn">Chưa lưu được: ' + r.errors.map(esc).join('; ') : '') + '</p>';
+      });
+    });
+  }
+
   /* ---------- Tài khoản, người dùng, nhật ký (0.2.0) ---------- */
   function modeLine() {
+    if (D.configured && A.isGuest()) return 'Dữ liệu công khai, chưa đăng nhập';
+    if (st.idx && st.idx.from === 'fallback') return 'Chưa tải được dữ liệu máy chủ, đang xem dữ liệu gốc';
     if (D.mode !== 'server') return 'Dữ liệu trên máy này, chưa nối máy chủ';
     const t = st.idx && st.idx.generated ? new Date(st.idx.generated) : null, when = t && !isNaN(t) ? t.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
     return st.idx && st.idx.from === 'cache' ? 'Đang offline, dữ liệu lưu lúc ' + when : 'Máy chủ, cập nhật ' + when;
@@ -629,7 +671,8 @@
     view.innerHTML = '<div class="login"><svg class="logo-lg"><use href="#i-logo"/></svg><h1>Đăng nhập</h1><p class="small">Tài khoản nội bộ của trại. Chưa có tài khoản thì nhờ chủ trại tạo.</p>' +
       '<form id="lf" class="form" novalidate><label>Email<input name="email" type="email" autocomplete="username" required></label>' +
       '<label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>' +
-      '<p class="err" id="lerr" role="alert">' + esc(msg || '') + '</p><button class="btn" type="submit">Đăng nhập</button></form></div>';
+      '<p class="err" id="lerr" role="alert">' + esc(msg || '') + '</p><button class="btn" type="submit">Đăng nhập</button>' +
+      (A.me() ? '<a class="btn ghost" href="#trang-chinh">Quay lại, xem không cần đăng nhập</a>' : '') + '</form></div>';
     $('#lf').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.currentTarget, email = f.querySelector('[name=email]').value.trim(), pw = f.querySelector('[name=password]').value, b = f.querySelector('button');
@@ -641,6 +684,12 @@
   }
   function openAccount() {
     const me = A.me(); if (!me) return;
+    if (D.configured && A.isGuest()) {
+      openSheet('Tài khoản', '<div class="acct"><p class="pad"><b>Bạn đang xem với tư cách khách</b><br><span class="small">Xem thư viện cây, giỏ hàng và đặt tham quan không cần tài khoản. Người của trại đăng nhập để sửa dữ liệu và ghi sổ trại.</span></p>' +
+        '<div class="btns pad"><a class="btn" href="#dang-nhap">' + U.icon('user') + 'Đăng nhập</a><a class="btn ghost" href="#van-hanh">' + U.icon('map') + 'Bản đồ nông trại</a><a class="btn ghost" href="#gioi-thieu">' + U.icon('info') + 'About us</a></div></div>');
+      $('#sheetBody').querySelectorAll('a').forEach(a => a.addEventListener('click', closeSheet));
+      return;
+    }
     const SV = D.mode === 'server', r = me.profile.role;
     const roleSel = SV ? '' : '<label class="pad" style="display:grid;gap:4px">Xem giao diện như vai trò<select id="mRole">' + Object.entries(A.ROLES).map(([k, v]) => '<option value="' + k + '"' + (k === r ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>' +
       '<p class="small pad">Chưa nối máy chủ nên chưa có đăng nhập. Đổi vai trò ở đây chỉ để thử xem mỗi người sẽ thấy gì.</p>';
@@ -649,7 +698,7 @@
       roleSel + '<div class="btns pad">' + adminLinks().replace(/^<div class="btns" style="margin-top:14px">|<\/div>$/g, '') +
       (SV ? '<button class="btn ghost" id="mOut">Đăng xuất</button>' : '') + '</div></div>');
     const s = $('#mRole'); if (s) s.addEventListener('change', () => { A.setLocalRole(s.value); closeSheet(); toast('Đang xem như: ' + A.ROLES[s.value]); route(); });
-    const o = $('#mOut'); if (o) o.addEventListener('click', async () => { await A.signOut(); Object.assign(st, { idx: null, crop: null }); closeSheet(); location.hash = 'dang-nhap'; renderLogin(); });
+    const o = $('#mOut'); if (o) o.addEventListener('click', async () => { o.disabled = true; await A.signOut(); Object.assign(st, { idx: null, crop: null }); closeSheet(); await loadAll(); toast('Đã đăng xuất.'); location.hash = 'trang-chinh'; route(); });
     $('#sheetBody').querySelectorAll('a').forEach(a => a.addEventListener('click', closeSheet));
   }
   async function renderUsers() {
@@ -1020,8 +1069,10 @@
     pageTop(); setBrand('Sổ trại'); document.title = 'Sổ trại – HUESA SMART FARM';
     const F = st.farmF = st.farmF || { kind: '', vid: '', zone: '', from: '', to: '', q: '', hide: false, photo: false };
     if (vid !== undefined) F.vid = vid;
+    if (!A.can('farm_read')) { view.innerHTML = '<p class="empty">Sổ trại dành cho người của trại. <a href="#dang-nhap">Đăng nhập</a> để xem và ghi.</p>'; return; }
     const FM = D.farm, canW = A.can('farm'), canDel = A.can('edit');
     const all = (await FM.list()).sort((a, b) => b.date.localeCompare(a.date) || String(b.updated_at).localeCompare(String(a.updated_at)));
+    const pend = D.mode === 'server' ? all.filter(x => !x._srv || x._pend).length : 0;
     const q = norm(F.q).trim(), z = norm(F.zone).trim();
     const rows = all.filter(r => (!F.kind || r.kind === F.kind) && (!F.vid || r.variety_id === F.vid) && (!z || norm(r.zone).includes(z)) &&
       (!F.from || r.date >= F.from) && (!F.to || r.date <= F.to) && (!F.hide || !r.is_sample) && (!F.photo || r.photos.length) &&
@@ -1039,7 +1090,10 @@
       (r.photos.length ? '<div class="fph">' + r.photos.map(x => '<button type="button" class="fthumb" data-pid="' + esc(x) + '" data-cap="' + esc(fdate(r.date) + ' · ' + (r.variety_id ? cropName(r.variety_id) : '') + (r.zone ? ' · ' + r.zone : '')) + '"><img alt="Ảnh ' + esc(cropName(r.variety_id) || r.zone || '') + '"></button>').join('') + '</div>' : '') +
       (canW ? '<div class="btns"><a class="btn sm ghost" href="#so-trai-sua-' + esc(r.id) + '">Sửa</a>' + (canDel ? '<button class="btn sm ghost" type="button" data-fdel="' + esc(r.id) + '">Xóa</button>' : '') + '</div>' : '') + '</li>';
     view.innerHTML = '<div class="pg-h">' + U.icon('c-rows') + '<h1>Sổ trại</h1></div>' +
-      '<p class="note">Ghi chăm sóc, sâu bệnh, thu hoạch và ảnh theo cây, khu vực, ngày. Dữ liệu lưu trên thiết bị này' + (D.mode === 'server' ? ' (chưa gửi lên máy chủ)' : '') + '; nhớ xuất file sao lưu trong Quản trị. App không gợi ý thuốc hay liều lượng.</p>' +
+      (D.mode === 'server'
+        ? '<p class="note">Ghi chăm sóc, sâu bệnh, thu hoạch và ảnh theo cây, khu vực, ngày. Bản ghi lưu lên máy chủ, cả trại cùng xem. Ảnh hiện chỉ có trên máy đã chụp (kho ảnh làm sau). App không gợi ý thuốc hay liều lượng.</p>' +
+          (pend || (FM.lastSync && (FM.lastSync.offline || FM.lastSync.error)) ? '<p class="note warn">' + (pend ? pend + ' bản ghi chưa gửi lên máy chủ' + (FM.lastSync && FM.lastSync.offline ? ' (đang mất mạng)' : '') + '. ' : '') + (FM.lastSync && FM.lastSync.error ? 'Lỗi: ' + esc(FM.lastSync.error) + ' ' : '') + '<button class="btn sm ghost" type="button" id="fSync">Gửi lại</button></p>' : '')
+        : '<p class="note">Ghi chăm sóc, sâu bệnh, thu hoạch và ảnh theo cây, khu vực, ngày. Dữ liệu lưu trên thiết bị này; nhớ xuất file sao lưu trong Quản trị. App không gợi ý thuốc hay liều lượng.</p>') +
       (canW ? '<div class="btns pad"><a class="btn sm" href="#so-trai-moi-care">+ Chăm sóc</a><a class="btn sm" href="#so-trai-moi-pest">+ Sâu bệnh</a><a class="btn sm" href="#so-trai-moi-harvest">+ Thu hoạch</a><a class="btn sm" href="#so-trai-moi-photo">+ Ảnh</a></div>' : '') +
       '<form id="fF" class="form ffilter" autocomplete="off"><div class="two"><label>Loại<select name="kind">' + selOpts(FM.KIND, F.kind, 'Tất cả') + '</select></label>' +
       '<label>Cây<select name="vid">' + cropOpts(F.vid).replace('Chọn cây…', 'Tất cả cây') + '</select></label></div>' +
@@ -1056,6 +1110,7 @@
     ff.addEventListener('submit', e => { e.preventDefault(); ff.dispatchEvent(new window.Event('change')); });
     view.querySelectorAll('.fthumb').forEach(async b => { const u = await FM.photo(b.dataset.pid); const im = b.querySelector('img'); if (u) im.src = u; else b.classList.add('miss');
       b.addEventListener('click', () => { if (u) openSheet('Ảnh ' + b.dataset.cap, '<div class="pad"><img class="fbig" src="' + esc(u) + '" alt=""><p class="small">' + esc(b.dataset.cap) + '</p></div>'); }); });
+    const fs = $('#fSync'); if (fs) fs.addEventListener('click', async () => { fs.disabled = true; try { const r = await FM.sync(true); toast(r.offline ? 'Vẫn chưa kết nối được máy chủ.' : 'Đã gửi ' + r.sent + ' bản ghi' + (r.failed ? ', ' + r.failed + ' bản ghi máy chủ không nhận' : '') + '.'); } catch (e) { toast('Chưa gửi được: ' + e.message); } renderFarm(); });
     view.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', async () => {
       if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Chạm lần nữa để xóa'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = 'Xóa'; } }, 4000); return; }
       try { await FM.remove(b.dataset.fdel); toast('Đã xóa bản ghi.'); renderFarm(); } catch (e) { toast('Chưa xóa: ' + e.message); }
@@ -1100,7 +1155,7 @@
       try {
         const files = [...(f.querySelector('[name=ph]').files || [])], urls = [];
         for (const file of files) { try { urls.push(await shrinkImage(file)); } catch (er) { throw new Error('Không đọc được ảnh ' + (file.name || '')); } }
-        await FM.save(rec, urls, drops); toast('Đã lưu ' + FM.KIND[kind].toLowerCase() + '.'); location.hash = 'so-trai';
+        await FM.save(rec, urls, drops); toast('Đã lưu ' + FM.KIND[kind].toLowerCase() + (D.mode === 'server' ? (FM.lastSaveOffline ? ' trên máy, chưa gửi được (mất mạng). App sẽ gửi lại sau.' : ' lên máy chủ.') : '.')); location.hash = 'so-trai';
       } catch (err) { btn.disabled = false; toast('Chưa lưu: ' + (/quota|QuotaExceeded/i.test(err.message) ? 'bộ nhớ máy này đầy.' : err.message)); }
     });
     window.scrollTo(0, 0);
@@ -1162,6 +1217,7 @@
     if (h0 === 'chao' || (h0 === '' && !Intro.hasSeen())) return Intro.renderIntro();
     Intro.close();
     if (!A.me()) return renderLogin();
+    if (h0 === 'dang-nhap') { if (D.configured && A.isGuest()) return renderLogin(); location.hash = 'trang-chinh'; return; }
     if (!st.idx) return;
     const h = decodeURIComponent(location.hash.slice(1));
     let m = /^c-([A-Z]{3}-[A-Z]{3}-\d{3})(?:-([a-z-]+))?$/.exec(h), p = /^in-([A-Z]{3}-[A-Z]{3}-\d{3})$/.exec(h);

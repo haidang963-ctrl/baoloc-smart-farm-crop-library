@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2e7d32">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>HUESA SMART FARM – bản 0.3.3 (xem thử)</title>
+<title>HUESA SMART FARM – bản 0.4.0</title>
 <meta name="claude:search" content="Ứng dụng nông trại rau HUESA SMART FARM: mở đầu bằng 5 trang giới thiệu ảnh lớn vuốt ngang (ruộng xà lách, rau củ, hành trình từ hạt giống đến đóng gói, vườn măng cụt và sầu riêng, thùng rau và toàn cảnh trại), rồi tới màn hình 9 ô chức năng có biểu tượng màu. Có thư viện 24 hồ sơ cây, giỏ hàng và trang đặt lịch tham quan nông trại. Giống trang chào kiểu carousel của ứng dụng thực phẩm sạch.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -19,7 +19,7 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1179x2556.png">
 <link rel="stylesheet" href="fonts/fonts.css?v=542de9b6">
 <link rel="stylesheet" href="css/intro.css?v=05b09be2">
-<link rel="stylesheet" href="css/app.css?v=bfbc9660">
+<link rel="stylesheet" href="css/app.css?v=f18f82fc">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -89,7 +89,7 @@
  <symbol id="i-logo" viewBox="0 0 48 48"><path d="M24 43C11 39 6 28 9 14c10 0 16 7 15 29z" fill="#66bb6a"/><path d="M24 43c13-4 18-15 15-29-10 0-16 7-15 29z" fill="#2e7d32"/><path d="M24 43V22" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M24 34l-6-6M24 30l6-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
 </svg>
 
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#i-logo"/></svg><b>HUESA SMART FARM</b><small>Bản 0.3.3 xem thử</small></div>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#i-logo"/></svg><b>HUESA SMART FARM</b><small>Bản 0.4.0</small></div>
 <div id="app" class="app">
  <header class="top" id="top">
   <button class="ib" id="btnBack" aria-label="Quay lại"><svg><use href="#i-back"/></svg></button>
@@ -114,12 +114,14 @@
  </section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/config.js?v=4a966d03"></script>
-<script src="js/data.js?v=fb290d64"></script>
+<script src="js/config.js?v=2e8742df"></script>
+<script src="js/vendor/supabase.js?v=41d8bb73"></script>
+<script src="js/data.js?v=3bd08bb4"></script>
 <script src="js/calc.js?v=6892a90c"></script>
 <script src="js/components.js?v=fca7fc7b"></script>
 <script src="js/intro.js?v=90033fce"></script>
 <script src="js/products.js?v=6e85ddbe"></script>
-<script src="js/app.js?v=869106cc"></script>
+<script src="js/excel.js?v=3a6419c5"></script>
+<script src="js/app.js?v=f0da807b"></script>
 </body>
 </html>

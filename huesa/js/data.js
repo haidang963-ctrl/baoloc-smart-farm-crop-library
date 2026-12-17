@@ -9,6 +9,8 @@
   const CFG = window.APP_CONFIG || {};
   const SB_KEY = CFG.SUPABASE_PUBLISHABLE_KEY || CFG.SUPABASE_ANON_KEY; // khóa công khai (publishable / anon), không bao giờ là khóa secret
   const SERVER = !!(CFG.SUPABASE_URL && SB_KEY && !/^sb_secret_|service_role/.test(SB_KEY) && window.supabase && window.supabase.createClient);
+  // live(): đã cấu hình máy chủ VÀ đang đăng nhập. Khách (chưa đăng nhập) dùng dữ liệu gốc đóng gói trong app, chỉ xem.
+  const live = () => SERVER && !!(me && me.user && me.user.id && me.user.id !== 'guest');
   const BASE = 'data/';
   const cache = new Map();
   async function getJSON(path) {
@@ -132,6 +134,7 @@
       if (!r.crops.some(c => c.crop_id === a.crop.crop_id)) r.crops.push(a.crop);
       if (!r.varieties.some(v => v.variety_id === a.variety.variety_id)) r.varieties.push(Object.assign({ local_new: true }, a.variety));
     }
+    for (const x of await kv.get('local_sources', [])) { const i = r.sources.findIndex(y => y.code === x.code); if (i >= 0) r.sources[i] = x; else r.sources.push(x); }
     for (const o of await overrides.all()) {
       if (!o || !o.info) continue;
       const v = r.varieties.find(x => x.variety_id === o.variety_id); if (!v) continue;
@@ -161,6 +164,7 @@
     const diff = {}, before = {};
     for (const [k, v] of Object.entries(clean)) if ((cur[k] ?? null) !== v) { diff[k] = v; before[k] = cur[k] ?? null; }
     if (!Object.keys(diff).length) return 0;
+    if (SERVER && !live()) throw new Error('Cần đăng nhập để sửa.');
     if (!SERVER) {
       const o = (await overrides.get(id)) || { variety_id: id, params: {} };
       o.info = Object.assign({}, o.info || {}, diff); o.updated = new Date().toISOString();
@@ -182,13 +186,16 @@
     const m = await getModel(), used = new Set([...m.full.keys()]);
     let n = 1; while (used.has(crop_id + '-' + String(n).padStart(3, '0'))) n++;
     if (n > 999) throw new Error('Mã cây này đã đủ 999 giống.');
-    const variety_id = crop_id + '-' + String(n).padStart(3, '0');
+    // Nhập từ Excel: giữ đúng mã giống của file nếu còn trống.
+    const want = String(info.variety_id || '').trim().toUpperCase();
+    const variety_id = want && want.slice(0, 7) === crop_id && /^[A-Z]{3}-[A-Z]{3}-\d{3}$/.test(want) && !used.has(want) ? want : crop_id + '-' + String(n).padStart(3, '0');
     const existing = [...m.full.values()].find(x => x.crop_id === crop_id);
     if (existing && norm(existing.name_vi) !== norm(clean.name_vi)) throw new Error('Mã ' + crop_id + ' đã dùng cho ' + existing.name_vi + '. Chọn mã khác, hoặc nhập đúng tên để thêm giống mới.');
     const crop = { crop_id, name_vi: clean.name_vi, name_en: clean.name_en ?? null, name_sci: clean.name_sci ?? null, family: clean.family ?? null, group_name: clean.group_name };
     const variety = { variety_id, crop_id, variety_name: clean.variety_name ?? null, condition: clean.condition ?? null, zone_legacy: null, suitability: null, list_no: null,
       commercial_value: clean.commercial_value ?? null, calendar: null, calendar_note: null, notes: clean.notes ?? null, cost_norms: {}, data_origin: {}, images: [], origin: 'app',
       updated_at: new Date().toISOString() };
+    if (SERVER && !live()) throw new Error('Cần đăng nhập để thêm hồ sơ.');
     if (!SERVER) {
       const a = await kv.get(LOCAL_NEW, []); a.push({ crop, variety }); await kv.set(LOCAL_NEW, a);
       await localLog('varieties', 'INSERT', { variety_id }, null, Object.assign({}, crop, variety));
@@ -207,8 +214,10 @@
     await kv.set(LOCAL_NEW, b); await overrides.remove(id); await localLog('varieties', 'DELETE', { variety_id: id }, { variety_id: id }, {});
     await getModel(true);
   }
-  /* ---------- Sổ trại (sprint 1, module 3): chăm sóc, sâu bệnh, thu hoạch, ảnh ----------
-     Lưu trên thiết bị (kv 'farm_logs', ảnh ở kv 'farm_photo_<id>'), kể cả khi đã nối máy chủ; module 5 mới đồng bộ.
+  /* ---------- Sổ trại (sprint 1, module 3 + 5): chăm sóc, sâu bệnh, thu hoạch, ảnh ----------
+     Luôn có bản trên thiết bị (kv 'farm_logs', ảnh ở kv 'farm_photo_<id>') để dùng khi mất mạng.
+     Khi đã đăng nhập máy chủ: mỗi lần lưu gửi lên bảng farm_logs; mất mạng thì đánh dấu "chờ gửi" (_pend) và gửi lại lần sau.
+     _srv = bản ghi đã có trên máy chủ. Ảnh: chưa lên máy chủ (kho ảnh làm sau), chỉ có trên máy đã chụp.
      App không tự điền số liệu kỹ thuật hay gợi ý thuốc: mọi nội dung do người dùng nhập. */
   const FARM = 'farm_logs', FPH = 'farm_photo_';
   const FKIND = { care: 'Chăm sóc', pest: 'Sâu bệnh', harvest: 'Thu hoạch', photo: 'Ảnh' };
@@ -241,9 +250,74 @@
     if (r.kind === 'photo' && !o.photos.length && !r._newPhotos) throw new Error('Cần chọn ít nhất 1 ảnh.');
     return o;
   }
+  const FCOLS = 'id,kind,variety_id,zone,log_date,note,is_sample,action,material,amount,pest,severity,area_pct,treatment,pest_status,kg,grade,loss_kg,loss_reason,created_by,created_at,updated_at';
+  const isNet = e => /Không kết nối được máy chủ|Failed to fetch|NetworkError|Load failed|fetch failed/i.test(String(e && e.message || e)) || (typeof navigator !== 'undefined' && navigator.onLine === false);
+  const nn = v => v === undefined ? null : v;
+  // Bản ghi trên máy → dòng bảng farm_logs (chỉ cột nội dung; id, người tạo, giờ do máy chủ giữ).
+  function farmRow(o) {
+    return { kind: o.kind, variety_id: nn(o.variety_id), zone: nn(o.zone), log_date: o.date, note: nn(o.note), is_sample: !!o.is_sample,
+      action: nn(o.action), material: nn(o.material), amount: nn(o.amount), pest: nn(o.pest), severity: nn(o.severity), area_pct: nn(o.area_pct),
+      treatment: nn(o.treatment), pest_status: o.kind === 'pest' ? nn(o.status) : null, kg: nn(o.kg), grade: nn(o.grade),
+      loss_kg: o.kind === 'harvest' ? (o.loss_kg || 0) : 0, loss_reason: nn(o.loss_reason) };
+  }
+  let farmNames = {};
+  function farmFrom(r, old) {
+    const o = { id: r.id, kind: r.kind, variety_id: r.variety_id, zone: r.zone, date: String(r.log_date).slice(0, 10), note: r.note, is_sample: !!r.is_sample,
+      photos: old ? old.photos : [], created_at: r.created_at, updated_at: r.updated_at, _srv: true,
+      created_by: r.created_by && me && me.user && r.created_by === me.user.id ? (me.profile.full_name || me.user.email || '') : (farmNames[r.created_by] || (old && old.created_by) || '') };
+    if (r.kind === 'care') Object.assign(o, { action: r.action, material: r.material, amount: r.amount });
+    if (r.kind === 'pest') Object.assign(o, { pest: r.pest, severity: r.severity, area_pct: r.area_pct == null ? null : Number(r.area_pct), treatment: r.treatment, status: r.pest_status || 'theo_doi' });
+    if (r.kind === 'harvest') Object.assign(o, { kg: Number(r.kg), loss_kg: Number(r.loss_kg || 0), grade: r.grade, loss_reason: r.loss_reason });
+    return o;
+  }
+  // Gửi một bản ghi lên máy chủ. Ném lỗi nếu máy chủ từ chối (quyền, dữ liệu) hoặc mất mạng.
+  async function farmPush(o) {
+    const row = farmRow(o);
+    if (!o._srv) {
+      const r = await sb.from('farm_logs').insert(Object.assign({ id: o.id }, row)).select('id,created_at,updated_at');
+      if (!r.error) return (r.data && r.data[0]) || {};
+      if (!/duplicate key|23505/.test((r.error.message || '') + ' ' + (r.error.code || ''))) fail(r.error);
+    }
+    const u = await sb.from('farm_logs').update(row).eq('id', o.id).select('id,created_at,updated_at'); fail(u.error);
+    if (!u.data || !u.data.length) throw new Error('Máy chủ không nhận sửa bản ghi này: nhân viên chỉ sửa được bản ghi của mình.');
+    return u.data[0];
+  }
+  let farmSyncAt = 0, farmSyncP = null;
+  // Đồng bộ: gửi bản ghi chờ, xóa chờ, rồi tải toàn bộ sổ trại từ máy chủ. Trả về { sent, failed, offline }.
+  async function farmSync(force) {
+    if (!live()) return { offline: false, sent: 0, failed: 0 };
+    if (farmSyncP) return farmSyncP;
+    if (!force && Date.now() - farmSyncAt < 15000) return { sent: 0, failed: 0, offline: false };
+    farmSyncP = (async () => {
+      const res = { sent: 0, failed: 0, offline: false };
+      try {
+        try { if (auth.can('audit')) (await admin.users()).forEach(u => { farmNames[u.id] = u.full_name || ''; }); } catch (e) { /* nhân viên không xem được danh sách người dùng */ }
+        let all = await kv.get(FARM, []);
+        for (const id of await kv.get('farm_del', [])) {
+          const d = await sb.from('farm_logs').delete().eq('id', id).select('id'); fail(d.error);
+          await kv.set('farm_del', (await kv.get('farm_del', [])).filter(x => x !== id));
+        }
+        for (const o of all.filter(x => !x._srv || x._pend)) {
+          try { const r = await farmPush(o); Object.assign(o, { _srv: true, _pend: false, _err: null, created_at: r.created_at || o.created_at, updated_at: r.updated_at || o.updated_at }); res.sent++; }
+          catch (e) { if (isNet(e)) throw e; o._err = e.message; o._pend = true; res.failed++; }
+        }
+        await kv.set(FARM, all);
+        const rows = await fetchAll('farm_logs', FCOLS, ['id']);
+        all = await kv.get(FARM, []);
+        const loc = new Map(all.map(x => [x.id, x])), seen = new Set(), next = [];
+        for (const r of rows) { const old = loc.get(r.id); seen.add(r.id); next.push(old && old._pend ? old : farmFrom(r, old)); }
+        for (const o of all) if (!seen.has(o.id)) { if (o._srv && !o._pend) { for (const x of o.photos || []) await kv.del(FPH + x); } else next.push(o); }
+        await kv.set(FARM, next); farmSyncAt = Date.now();
+      } catch (e) { if (!isNet(e)) throw e; res.offline = true; }
+      return res;
+    })();
+    try { return await farmSyncP; } finally { farmSyncP = null; }
+  }
   const farm = {
     KIND: FKIND, CARE_ACTS, SEV, PST, GRADE,
-    async list() { return (await kv.get(FARM, [])).slice(); },
+    sync: farmSync,
+    async list() { if (live()) { try { farm.lastSync = await farmSync(); } catch (e) { farm.lastSync = { error: e.message }; } } return (await kv.get(FARM, [])).slice(); },
+    async pending() { return (await kv.get(FARM, [])).filter(x => !x._srv || x._pend).length; },
     async get(id) { return (await kv.get(FARM, [])).find(x => x.id === id) || null; },
     photo: id => kv.get(FPH + id, null),
     // Lưu (thêm hoặc sửa). newPhotos: mảng data URL ảnh đã thu nhỏ; dropPhotos: id ảnh bỏ đi.
@@ -256,19 +330,29 @@
       if (keep.length + add.length > 12) throw new Error('Mỗi bản ghi tối đa 12 ảnh.');
       const o = farmClean(Object.assign({}, rec, { photos: keep, _newPhotos: add.length }), ids), now = new Date().toISOString(), who = (me && me.profile && me.profile.full_name) || '';
       o.id = old ? old.id : 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-      for (const u of add) { const pid = o.id + '-' + Math.random().toString(36).slice(2, 9); await kv.set(FPH + pid, u); o.photos.push(pid); }
-      for (const x of drop) if (old && old.photos.includes(x)) await kv.del(FPH + x);
+      const pids = add.map(() => o.id + '-' + Math.random().toString(36).slice(2, 9)); o.photos.push(...pids);
       o.created_at = old ? old.created_at : now; o.created_by = old ? old.created_by : who; o.updated_at = now;
-      const next = old ? all.map(x => x.id === o.id ? o : x) : all.concat([o]);
+      farm.lastSaveOffline = false;
+      if (live()) {
+        o._srv = !!(old && old._srv);
+        try { const r = await farmPush(o); Object.assign(o, { _srv: true, _pend: false, _err: null, created_at: r.created_at || o.created_at, updated_at: r.updated_at || o.updated_at }); }
+        catch (e) { if (!isNet(e)) throw e; o._pend = true; farm.lastSaveOffline = true; }   // máy chủ từ chối thì không lưu gì; mất mạng thì lưu chờ gửi
+      }
+      for (let i = 0; i < add.length; i++) await kv.set(FPH + pids[i], add[i]);
+      for (const x of drop) if (old && old.photos.includes(x)) await kv.del(FPH + x);
+      const next = old ? (await kv.get(FARM, [])).map(x => x.id === o.id ? o : x) : (await kv.get(FARM, [])).concat([o]);
       await kv.set(FARM, next);
-      const strip = x => { if (!x) return x; const y = Object.assign({}, x); delete y.created_at; delete y.updated_at; return y; };
-      await localLog('farm_logs', old ? 'UPDATE' : 'INSERT', { id: o.id }, strip(old), strip(o));
+      if (!live()) { const strip = x => { if (!x) return x; const y = Object.assign({}, x); for (const k of ['created_at', 'updated_at', '_srv', '_pend', '_err']) delete y[k]; return y; }; await localLog('farm_logs', old ? 'UPDATE' : 'INSERT', { id: o.id }, strip(old), strip(o)); }
       return o.id;
     },
     async remove(id) {
       const all = await kv.get(FARM, []), old = all.find(x => x.id === id); if (!old) throw new Error('Không còn bản ghi này.');
+      if (live() && old._srv) {
+        try { const d = await sb.from('farm_logs').delete().eq('id', id).select('id'); fail(d.error); if (!d.data || !d.data.length) throw new Error('Máy chủ không cho xóa: chỉ chủ trại, quản lý được xóa.'); }
+        catch (e) { if (!isNet(e)) throw e; await kv.set('farm_del', (await kv.get('farm_del', [])).concat([id])); }
+      }
       for (const x of old.photos) await kv.del(FPH + x);
-      await kv.set(FARM, all.filter(x => x.id !== id)); await localLog('farm_logs', 'DELETE', { id }, old, {});
+      await kv.set(FARM, all.filter(x => x.id !== id)); if (!live()) await localLog('farm_logs', 'DELETE', { id }, old, {});
     },
     async exportData() { const logs = await kv.get(FARM, []), photos = {}; for (const r of logs) for (const x of r.photos) { const u = await kv.get(FPH + x, null); if (u) photos[x] = u; } return { logs, photos }; },
     // Nhập: thêm bản ghi mới, thay bản ghi cùng id nếu file mới hơn. Bỏ qua dòng sai (mã cây lạ, thiếu trường). Trả về số dòng đã nhận.
@@ -298,12 +382,13 @@
   async function loadRows(force) {
     if (rowsP && !force) return rowsP;
     rowsP = (async () => {
-      if (!SERVER) { const r = await applyLocal(await getJSON('db-snapshot.json')); r._from = 'snapshot'; return r; }
+      if (!live()) { const r = SERVER ? JSON.parse(JSON.stringify(await getJSON('db-snapshot.json'))) : await applyLocal(await getJSON('db-snapshot.json')); r._from = 'snapshot'; return r; }
       try { const r = await serverRows(); await kv.set('rows', r); r._from = 'server'; return r; }
       catch (e) {
         const c = await kv.get('rows', null);
         if (c) { c._from = 'cache'; return c; }
-        throw e;
+        // Chưa từng tải được từ máy chủ (mất mạng lần đầu): dùng dữ liệu gốc đóng gói trong app để vẫn xem được.
+        const r = JSON.parse(JSON.stringify(await getJSON('db-snapshot.json'))); r._from = 'fallback'; r._err = e.message; return r;
       }
     })();
     rowsP.catch(() => { rowsP = null; });
@@ -378,15 +463,20 @@
   const ROLES = { owner: 'Chủ trại', manager: 'Quản lý', staff: 'Nhân viên', viewer: 'Chỉ xem' };
   const LOCAL_ROLE_KEY = 'huesa.local.role';
   let me = null;
+  // Khách: mở app khi chưa đăng nhập (xem thư viện, giỏ hàng, tham quan). Không sửa, không ghi sổ trại.
+  const guest = () => ({ user: { id: 'guest', email: '' }, profile: { id: 'guest', full_name: 'Khách', role: 'guest', active: true }, guest: true });
   const auth = {
-    mode: SERVER ? 'server' : 'local',
+    get mode() { return live() ? 'server' : 'local'; },
+    configured: SERVER,
+    isGuest: () => !!(me && me.guest),
     ROLES,
     me: () => me,
     can(what) {
       const r = me && me.profile && me.profile.active !== false ? me.profile.role : null;
       if (what === 'edit' || what === 'audit') return r === 'owner' || r === 'manager';
       if (what === 'users') return r === 'owner';
-      if (what === 'farm') return !!r && r !== 'viewer';
+      if (what === 'farm') return !!r && r !== 'viewer' && r !== 'guest';
+      if (what === 'farm_read') return !!r && r !== 'guest';
       return !!r;
     },
     async load() {
@@ -397,9 +487,9 @@
         return me;
       }
       const { data, error } = await sb.auth.getSession();
-      if (error) { me = null; return null; }
+      if (error) { me = guest(); return me; }
       const user = data.session && data.session.user;
-      if (!user) { me = null; ls.del('huesa.me'); return null; }
+      if (!user) { me = guest(); ls.del('huesa.me'); return me; }
       try {
         const r = await sb.from('profiles').select('id,full_name,role,active').eq('id', user.id).maybeSingle(); fail(r.error);
         me = { user: { id: user.id, email: user.email }, profile: r.data || { id: user.id, full_name: '', role: 'viewer', active: true } };
@@ -420,7 +510,8 @@
     async signOut() {
       if (!SERVER) return;
       try { await sb.auth.signOut(); } catch (e) { /* offline: vẫn xoá phiên trên máy */ }
-      me = null; ls.del('huesa.me'); await kv.del('rows'); rowsP = null; model = null;
+      me = guest(); ls.del('huesa.me'); await kv.del('rows'); rowsP = null; model = null;
+      await getModel(true);
     },
     async changePassword(password) {
       if (!SERVER) throw new Error('Chưa nối máy chủ nên chưa có mật khẩu.');
@@ -438,17 +529,17 @@
   ];
   const admin = {
     async users() {
-      if (!SERVER) return EXAMPLE_USERS.map(u => Object.assign({}, u, u.id === 'local' ? { role: me ? me.profile.role : 'owner' } : {}));
+      if (!live()) return EXAMPLE_USERS.map(u => Object.assign({}, u, u.id === 'local' ? { role: me ? me.profile.role : 'owner' } : {}));
       const { data, error } = await sb.from('profiles').select('id,full_name,role,active,created_at').order('created_at'); fail(error);
       return data;
     },
     async setUser(id, fields) {
-      if (!SERVER) throw new Error('Chưa nối máy chủ: danh sách này là ví dụ, chưa lưu được vai trò.');
+      if (!live()) throw new Error('Chưa nối máy chủ: danh sách này là ví dụ, chưa lưu được vai trò.');
       const { data, error } = await sb.from('profiles').update(fields).eq('id', id).select('id'); fail(error);
       if (!data || !data.length) throw new Error('Không lưu được. Chỉ chủ trại đổi được vai trò.');
     },
     async audit(limit) {
-      if (!SERVER) return kv.get('local_audit', []);
+      if (!live()) return kv.get('local_audit', []);
       const { data, error } = await sb.from('audit_log').select('id,at,actor,table_name,op,row_key,old_row,new_row,changed').order('at', { ascending: false }).limit(limit || 200); fail(error);
       const names = {};
       try { (await admin.users()).forEach(u => { names[u.id] = u.full_name || ''; }); } catch (e) { /* quản lý vẫn xem được nhật ký */ }
@@ -456,9 +547,28 @@
     }
   };
 
+  /* ---------- Nguồn tài liệu (nhập từ Excel) ---------- */
+  // list: [{code, title, url, type, note}] thêm mới hoặc cập nhật. Không xóa nguồn cũ.
+  async function saveSources(list) {
+    const rows = (list || []).filter(x => x && /^[A-Za-z0-9_-]{1,30}$/.test(x.code) && x.title).map(x => ({ code: x.code, title: String(x.title).slice(0, 500), url: x.url || null, type: x.type || 'tai_lieu', note: x.note ? String(x.note).slice(0, 2000) : null }));
+    if (!rows.length) return 0;
+    if (SERVER && !live()) throw new Error('Cần đăng nhập để sửa.');
+    if (!SERVER) {
+      const a = await kv.get('local_sources', []);
+      for (const r of rows) { const i = a.findIndex(y => y.code === r.code); if (i >= 0) a[i] = r; else a.push(r); }
+      await kv.set('local_sources', a); await localLog('sources', 'UPDATE', { file: 'excel' }, null, { codes: rows.map(r => r.code) });
+      await getModel(true); return rows.length;
+    }
+    const { error } = await sb.from('sources').upsert(rows, { onConflict: 'code' }); fail(error);
+    await getModel(true); return rows.length;
+  }
+  // Ghi một dòng nhật ký nhập file (trên máy). Trên máy chủ, mỗi dòng dữ liệu đổi đã có nhật ký tự động.
+  async function logImport(info) { if (!live()) await localLog('excel', 'IMPORT', { file: info.file || 'xlsx' }, null, info); }
+
   /* ---------- Lưu thông số ---------- */
   // recs: { param_key: {v, lo, hi, unit, text, status, src, note, updated} } (đã kiểm tra ở giao diện); old: giá trị trước khi sửa.
   async function saveParams(id, recs, old) {
+    if (SERVER && !live()) throw new Error('Cần đăng nhập để sửa.');
     if (!SERVER) {
       const o = (await overrides.get(id)) || { variety_id: id, params: {} };
       Object.assign(o.params, recs); o.updated = new Date().toISOString();
@@ -481,8 +591,9 @@
   }
 
   window.DataSource = {
-    mode: auth.mode,
-    auth, admin, saveParams, saveInfo, addCrop, removeLocalCrop, INFO_F, farm,
+    get mode() { return auth.mode; },
+    configured: SERVER,
+    auth, admin, saveParams, saveInfo, addCrop, removeLocalCrop, saveSources, logImport, INFO_F, farm,
     reload: () => getModel(true),
     async getIndex() { const m = await getModel(); return JSON.parse(JSON.stringify(m.index)); },
     getSchema: () => getJSON('schema.json'),
@@ -493,7 +604,7 @@
     // Hồ sơ đầy đủ. Trên máy này: gộp chỉnh sửa trên thiết bị (đánh dấu local_edit).
     async getCrop(id) {
       const c = await baseCrop(id);
-      if (SERVER) { c._edited = false; return c; }
+      if (live()) { c._edited = false; return c; }
       const o = await overrides.get(id);
       if (o && o.params) c.params = Object.assign({}, c.params, o.params);
       c._edited = !!(o && o.params && Object.keys(o.params).length);
@@ -503,7 +614,7 @@
     async exportAll() {
       const m = await getModel();
       const crops = await Promise.all(m.index.crops.map(c => this.getCrop(c.variety_id)));
-      return { app: 'HUESA SMART FARM – Crop Library', version: '0.4.0', mode: auth.mode, exported_at: new Date().toISOString(), crops, overrides: SERVER ? [] : await overrides.all(), new_crops: SERVER ? [] : await kv.get(LOCAL_NEW, []), cart: cartMem, farm: await farm.exportData() };
+      return { app: 'HUESA SMART FARM – Crop Library', version: '0.4.0', mode: auth.mode, exported_at: new Date().toISOString(), crops, overrides: live() ? [] : await overrides.all(), new_crops: live() ? [] : await kv.get(LOCAL_NEW, []), cart: cartMem, farm: await farm.exportData() };
     },
     // Nhận file đã xuất. Chỉ nhận Variety ID có trong thư viện. Trả về số hồ sơ đã nhập.
     // Khi nối máy chủ: chỉ nhập giỏ hàng (thông số sửa trực tiếp để có nhật ký).
