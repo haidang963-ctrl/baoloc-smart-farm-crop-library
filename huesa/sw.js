@@ -1,5 +1,5 @@
 /* Service worker – HUESA SMART FARM Crop Library. File này được sinh bởi tools/build_sw.py, không sửa tay. */
-const VERSION = '0.4.0-36f49f3472';
+const VERSION = '0.4.0-49c487381a';
 const PREFIX = 'huesa-app-';   // bản đưa lên đổi thành huesa-app- để không đụng bộ nhớ của app gốc cùng tên miền
 const CACHE = PREFIX + VERSION;
 const mine = () => caches.open(CACHE);   // chỉ đọc bộ nhớ của bản này, không lấy nhầm file cũ của bản trước
@@ -230,7 +230,10 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  // Chỉ lưu sẵn phần khung app (nhẹ, cài nhanh); ảnh lưu dần khi xem. Một file lỗi không làm hỏng cả lần cập nhật.
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRECACHE.filter(u => !u.startsWith('images/')).map(u =>
+    fetch(new Request(u, { cache: 'reload' })).then(r => { if (r.ok) return c.put(u, r); }).catch(() => {}))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

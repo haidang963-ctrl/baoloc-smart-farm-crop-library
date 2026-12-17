@@ -1076,7 +1076,7 @@
     const q = norm(F.q).trim(), z = norm(F.zone).trim();
     const rows = all.filter(r => (!F.kind || r.kind === F.kind) && (!F.vid || r.variety_id === F.vid) && (!z || norm(r.zone).includes(z)) &&
       (!F.from || r.date >= F.from) && (!F.to || r.date <= F.to) && (!F.hide || !r.is_sample) && (!F.photo || r.photos.length) &&
-      (!q || norm([cropName(r.variety_id), r.variety_id, r.zone, r.note, farmSummary(r)].join(' ')).includes(q)));
+      (!q || ((h) => q.split(/\s+/).every(w => h.includes(w)))(norm([cropName(r.variety_id), r.variety_id, r.zone, r.note, farmSummary(r), FM.KIND[r.kind]].join(' ')))));
     const hv = rows.filter(r => r.kind === 'harvest'), kg = hv.reduce((a, r) => a + r.kg, 0), loss = hv.reduce((a, r) => a + (r.loss_kg || 0), 0);
     const open = rows.filter(r => r.kind === 'pest' && r.status !== 'da_xu_ly').length;
     const k2 = (v, l) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>';
@@ -1104,12 +1104,13 @@
       '<div class="kpis okpi">' + k2(rows.length + ' / ' + all.length, 'Bản ghi đang xem') + k2(String(open), 'Sâu bệnh chưa xử lý xong') + k2(C.fmtN(kg, 1) + ' kg', 'Thu hoạch (' + hv.length + ' lần)') + k2(pct(loss, kg), 'Tỉ lệ hao hụt') + '</div>' +
       (hv.length ? sec('Thu hoạch theo cây', 'c-box', '<div class="tblw"><table class="tbl ftbl"><thead><tr><th>Cây</th><th>Lần</th><th>Sản lượng</th><th>Hao hụt</th></tr></thead><tbody>' +
         Object.entries(byCrop).map(([id, b]) => '<tr><td>' + esc(cropName(id)) + '</td><td>' + b.n + '</td><td>' + C.fmtN(b.kg, 1) + ' kg</td><td>' + C.fmtN(b.loss, 1) + ' kg (' + pct(b.loss, b.kg) + ')</td></tr>').join('') + '</tbody></table></div>') : '') +
-      (rows.length ? '<ul class="flist">' + rows.map(item).join('') + '</ul>' : '<p class="empty">' + (all.length ? 'Không có bản ghi khớp bộ lọc.' : 'Chưa có bản ghi nào.') + '</p>');
+      (rows.length ? '<ul class="flist">' + rows.map(item).join('') + '</ul>' : '<p class="empty">' + (all.length ? 'Không có bản ghi khớp bộ lọc. <button class="btn ghost" type="button" id="fClear">Bỏ lọc, xem tất cả</button>' : 'Chưa có bản ghi nào.') + '</p>');
     const ff = $('#fF');
     ff.addEventListener('change', () => { ['kind', 'vid', 'zone', 'q', 'from', 'to'].forEach(k => { F[k] = ff.querySelector('[name=' + k + ']').value; }); F.hide = ff.querySelector('[name=hide]').checked; F.photo = ff.querySelector('[name=photo]').checked; renderFarm(); });
     ff.addEventListener('submit', e => { e.preventDefault(); ff.dispatchEvent(new window.Event('change')); });
     view.querySelectorAll('.fthumb').forEach(async b => { const u = await FM.photo(b.dataset.pid); const im = b.querySelector('img'); if (u) im.src = u; else b.classList.add('miss');
       b.addEventListener('click', () => { if (u) openSheet('Ảnh ' + b.dataset.cap, '<div class="pad"><img class="fbig" src="' + esc(u) + '" alt=""><p class="small">' + esc(b.dataset.cap) + '</p></div>'); }); });
+    const fc = $('#fClear'); if (fc) fc.addEventListener('click', () => { Object.assign(F, { kind: '', vid: '', zone: '', from: '', to: '', q: '', hide: false, photo: false }); renderFarm(); });
     const fs = $('#fSync'); if (fs) fs.addEventListener('click', async () => { fs.disabled = true; try { const r = await FM.sync(true); toast(r.offline ? 'Vẫn chưa kết nối được máy chủ.' : 'Đã gửi ' + r.sent + ' bản ghi' + (r.failed ? ', ' + r.failed + ' bản ghi máy chủ không nhận' : '') + '.'); } catch (e) { toast('Chưa gửi được: ' + e.message); } renderFarm(); });
     view.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', async () => {
       if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Chạm lần nữa để xóa'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = 'Xóa'; } }, 4000); return; }
@@ -1155,7 +1156,10 @@
       try {
         const files = [...(f.querySelector('[name=ph]').files || [])], urls = [];
         for (const file of files) { try { urls.push(await shrinkImage(file)); } catch (er) { throw new Error('Không đọc được ảnh ' + (file.name || '')); } }
-        await FM.save(rec, urls, drops); toast('Đã lưu ' + FM.KIND[kind].toLowerCase() + (D.mode === 'server' ? (FM.lastSaveOffline ? ' trên máy, chưa gửi được (mất mạng). App sẽ gửi lại sau.' : ' lên máy chủ.') : '.')); location.hash = 'so-trai';
+        await FM.save(rec, urls, drops); toast('Đã lưu ' + FM.KIND[kind].toLowerCase() + (D.mode === 'server' ? (FM.lastSaveOffline ? ' trên máy, chưa gửi được (mất mạng). App sẽ gửi lại sau.' : ' lên máy chủ.') : '.'));
+        // Bộ lọc cũ (tìm, khu vực, ngày) có thể che bản ghi vừa lưu: bỏ lọc để thấy ngay.
+        if (st.farmF) Object.assign(st.farmF, { kind: '', zone: '', from: '', to: '', q: '', hide: false, photo: false });
+        location.hash = 'so-trai';
       } catch (err) { btn.disabled = false; toast('Chưa lưu: ' + (/quota|QuotaExceeded/i.test(err.message) ? 'bộ nhớ máy này đầy.' : err.message)); }
     });
     window.scrollTo(0, 0);
